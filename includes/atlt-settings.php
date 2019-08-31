@@ -43,13 +43,8 @@ if( !class_exists( 'Atlt_Settings_Panel' ) ){
 
                     array(
                         'id' => $this->PREFIX.'register',
-                        'title' => __('Loco Auto Translator Settings', 'cmb2'),
-                    )
-                  /*   array(
-                        'id' => $this->PREFIX.'_license_registration',
-                        'title' => __('Registration', 'cmb2'),
-                    ), */
-    
+                        'title' => __('Loco Automatic Translate Addon Settings', 'cmb2'),
+                    ),
                 );
                 return $sections;
         }
@@ -74,6 +69,22 @@ if( !class_exists( 'Atlt_Settings_Panel' ) ){
                         'type'  => 'text',
                         'placeholder'=>__('Enter API Key','cmb2'),
                         'default' => '',
+                    ),
+                    array(
+                        'name'  => $this->PREFIX.'rating',
+                        'id'    => $this->PREFIX.'rating',
+                        'label'  => 'Please share your valuable feedback.',
+                        'desc'  => $this->rate_now(),
+                        'type'  => 'html',
+                        'default' => '',
+                    ),
+                    array(
+                        'name'  => $this->PREFIX.'screenshort',
+                        'id'    => $this->PREFIX.'screenshort',
+                        'label'  => 'Usage instructions',
+                        'desc'  => $this->screenshort(),
+                        'type'  => 'html',
+                        'default' => '',
                     )
                 )
                 
@@ -85,6 +96,26 @@ if( !class_exists( 'Atlt_Settings_Panel' ) ){
             //$this->ce_get_option($this->PREFIX.'-api-key');
             return get_submit_button('Save');
 
+        }
+
+        public function rate_now(){
+            $like_it_text='Rate Now! ★★★★★';
+            $p_link=esc_url('https://wordpress.org/support/plugin/automatic-translator-addon-for-loco-translate/reviews/#new-post');
+            $ajax_url=admin_url( 'admin-ajax.php' );
+            $html ='<p>Thanks for using Loco Automatic Translate Addon - WordPress plugin. We hope it meets your expectations! 
+            Please give us a quick rating, it works as a boost for us to keep working on more <a href="https://coolplugins.net/">Cool Plugins!</a></p>
+            <a href="'.$p_link.'" class="like_it_btn button button-primary" target="_new" title="'.$like_it_text.'">'.$like_it_text.'</a>
+            ';            
+            return $html;
+        }
+
+        public function screenshort(){
+            
+            $src = ATLT_URL .'assets/images/screenshot-1.gif';
+            
+            $html = '<img src="'.$src.'" width="100%">';
+
+            return $html;
         }
         /*
         |---------------------------------------------------
