@@ -53,9 +53,9 @@ if (!class_exists('atltFeedbackNotice')) {
             $difference = $install_date->diff($current_date);
             $diff_days= $difference->days;
             // check if installation days is greator then week
-        if (isset($diff_days) && $diff_days>=3) {
+			if (isset($diff_days) && $diff_days>=3) {
                 echo $this->atlt_create_notice_content();
-               }
+             }
        }  
 
        // generated review notice HTML
@@ -73,7 +73,7 @@ if (!class_exists('atltFeedbackNotice')) {
         $p_link=esc_url('https://wordpress.org/support/plugin/automatic-translator-addon-for-loco-translate/reviews/#new-post');
         $pro_url=esc_url('https://eventscalendartemplates.com/');
        
-        $message="Thanks for using <b>$p_name</b> - WordPress plugin. We hope it meets your expectations! <br/>Please give us a quick rating, it works as a boost for us to keep working on more <a href='https://coolplugins.net' target='_blank'><strong>Cool Plugins</strong></a>!<br/>";
+        $message="Thanks for using <b>$p_name</b> - WordPress plugin. We hope it has saved your valuable time and efforts! <br/>Please give us a quick rating, it works as a boost for us to keep working on more <a href='https://coolplugins.net' target='_blank'><strong>Cool Plugins</strong></a>!<br/>";
       
         $html='<div data-ajax-url="%8$s"  data-ajax-callback="%9$s" class="cool-feedback-notice-wrapper %1$s">
         <div class="logo_container"><a href="%5$s"><img src="%2$s" alt="%3$s"></a></div>

@@ -2,7 +2,20 @@
  * Script for PO file editor pages
  */
 !function( window, $ ){
-    
+    var TotalCharacters=0;
+    var HtmlStrings = 0;
+    let event = document.createEvent('event');
+    event.initEvent('atlt_translated');
+    // custom popup message box
+    let popup_html = '<div id="atlt-dialog-container"><div style="display:none;" id="atlt-dialog" title="Automatic Translation Progress"><p><span class="translated-label">Translated</span> <span class="translated-text">0%</span></p><div class="atlt-progress-bar-track"><div class="atlt-progress-bar-value"></div></div><div class="atlt-final-message"></div><button style="display:none;" class="atlt-ok button button-primary">OK</button></div></div>';
+
+    $("body").append( popup_html );
+
+    $('#atlt-dialog .atlt-ok.button').on('click',function(){
+        // hide dialog container by finding main parent DOM
+        $("#atlt-dialog").parent('.ui-dialog').hide();
+    });
+
     var loco = window.locoScope,
         conf = window.locoConf,
         syncParams = null,
@@ -88,8 +101,6 @@
         loco.ajax.post( 'sync', syncParams, onSuccess, callback );
     }
 
- 
-
     function debugMerge( console, result ){
          var i = -1, t = result.add.length;
          while( ++i < t ){
@@ -100,7 +111,6 @@
              console.log(' - '+result.del[i].source() );
          }
     }
-
 
     /**
      * Post full editor contents to "posave" endpoint
@@ -286,8 +296,6 @@
         return true;
     };
 
-
-
     function registerInvisiblesButton( button ){
         var $button = $(button);
         button.disabled = false;
@@ -303,8 +311,6 @@
         return true;
     }
 
-
-
     function registerCodeviewButton( button ){
          var $button = $(button);
          button.disabled = false;
@@ -318,8 +324,6 @@
         locoScope.tooltip.init($button);
         return true;
     };
-
-
 
     function registerAddButton( button ){
         button.disabled = false;
@@ -338,8 +342,6 @@
         return true;
     };
 
-
-
     function registerDelButton( button ){
         button.disabled = false;
         $(button).click( function(event){
@@ -349,8 +351,6 @@
         } );
         return true;
     };
-
-
 
     function registerDownloadButton( button, id ){
         button.disabled = false;
@@ -410,7 +410,12 @@
             }
         }
         $('#loco-po-status').text( stext );
-        window.locoEditorStats = {totalWords:stats.t, totalTranslated:stats.p} ;
+        if( typeof window.locoEditorStats == 'undefined'){
+            window.locoEditorStats = {totalWords:stats.t, totalTranslated:stats.p} ;
+        }else{
+            window.locoEditorStats.totalWords = stats.t;
+            window.locoEditorStats.totalTranslated = stats.p;
+        }
         
     }
     
@@ -602,12 +607,12 @@ $(document).ready(function(){
 
 
         if(locoRawData!=undefined && locoRawData.length>0 && apiKey!='' ){
-            let savedIndex = 0;
             let untranslatedTextArr=locoRawData.filter((item,index)=>{
-                
-                if(item.target===undefined || item.target=="" && savedIndex<=90){
-                    savedIndex++;
+                // if(item.target===undefined || item.target=="" && savedIndex<=90){
+                if( (item.target===undefined || item.target=="") && (item.source).includes('</') == false && (item.source).includes('/>') == false && (item.source).includes('#') == false ){
                     return true;
+                }else{
+                    HtmlStrings++;
                 }
                 
             });
@@ -621,7 +626,10 @@ $(document).ready(function(){
                 saveBtn: $('[data-loco="save"]')
                 };
         if (translationObj.targetLang !== null && translationObj.textToTranslateArr !== null) {
-            atlt_translate(translationObj);
+            
+           window.locoEditorStats.untranslatedTextArr = translationObj;
+           jQuery(document).trigger('atlt_translated');
+           //atlt_translate(translationObj);
            
             // load raw message data
         
@@ -632,65 +640,101 @@ $(document).ready(function(){
     });
   
 });
-  
+
+jQuery(document).on('atlt_translated',function(){
+    let textToTranslate = window.locoEditorStats.untranslatedTextArr.textToTranslateArr
+    let totalTranslated = window.locoEditorStats.totalTranslated
+    const apiKey = ATLT["api_key"]["lat_api-key"];
+    let indexRequest = 50;
+    if( ATLT.api_key['atlt_index-per-request'] != "" && typeof ATLT.api_key['atlt_index-per-request'] != "undefined" ){
+        indexRequest = ATLT.api_key['atlt_index-per-request'];
+    }
+    if( typeof textToTranslate == "object" && textToTranslate.length >= 1 ){
+        let translationO = {
+            sourceLang:'en',
+            targetLang:conf['locale']["lang"],
+            textToTranslateArr:textToTranslate.slice(indexRequest),
+            orginalArr:conf.podata,
+            apiKey:apiKey,
+            thisBtn:window.locoEditorStats.untranslatedTextArr.thisBtn,
+            saveBtn: $('[data-loco="save"]')
+            };
+        window.locoEditorStats.untranslatedTextArr = translationO;
+        let data =  {
+            sourceLang:'en',
+            targetLang:conf['locale']["lang"],
+            textToTranslateArr:textToTranslate.slice(0,indexRequest),
+            orginalArr:conf.podata,
+            apiKey:apiKey,
+            thisBtn:window.locoEditorStats.untranslatedTextArr.thisBtn,
+            saveBtn: $('[data-loco="save"]')
+            };
+
+            textToTranslate.slice(0,indexRequest).map(function(value,index){
+                TotalCharacters += (value.source).length;
+            })
+             
+        $('#atlt-dialog').dialog({width:320});
+
+        atlt_translate(data);
+    }else if( HtmlStrings >= 1){
+        alert('Remaining HTML strings can not be auto translate!');
+        window.location.reload();
+    }
+})
+
 // Translate
 function atlt_translate(data) {
+    
     atlt_ajax_translation_request(data, "POST").success(function(
       resp
     ) {
         const json_resp = JSON.parse(resp);
         if( json_resp == false ){
             alert('Unable to make request to the server at the moment. Try again later.');
-            window.location.reload();
         }else if( typeof json_resp['code'] === undefined || json_resp['code'] != 200 ){            
+            let error = '';
             switch(json_resp['code']){
                 case 401:
-                    alert('Yendex API Key is invalid!');
+                    error = 'Yendex API Key is invalid!';
                 break;
                 case 402:
-                    alert('Provided Yendex API Key has been blocked!');
+                    error = 'Provided Yendex API Key has been blocked!';
                 break;
                 case 404:
-                    alert('Exceeded the daily limit for Yendex API on the amount of translated text.');
+                    error = 'Exceeded the daily limit for Yendex API on the amount of translated text.';
                 break;
                 case 422:
-                    alert('The text cannot be translated by Yendex API.');
+                    error = 'The text cannot be translated by Yendex API.';
                 break;
                 case 501:
-                    alert('Yendex API does not support the specified translation direction.');
+                    error = 'Yendex API does not support the specified translation direction.';
                 break;
                 default:
-                    alert(json_resp['message']);
+                    error = json_resp['message'];
+            }
+            if( error != '' && (window.locoEditorStats.untranslatedTextArr.textToTranslateArr).length != 0 ){
+                $('#atlt-dialog .atlt-final-message').html("<strong>"+error+"</strong>");
+                $('#atlt-dialog .atlt-ok.button').show();
+                data.thisBtn.text('Translation');
+                data.thisBtn.attr('disabled','disabled');
             }
             return;
         }
-
-        var response =  json_resp['text'][0].split('],![');
+        let totalTranslated = window.locoEditorStats.totalTranslated;
+        
+        var response =  json_resp['text'];
 
         if(response!==undefined){
             for(i=0;i< response.length;i++){
                     var text = response[i];
-                        
                     if( data.textToTranslateArr[i] === undefined ){
                         break;
                     }
-                    text = text.replace(/\\"/g,'"', text.trim() );
-                    text = text.replace(/\\'/g,"'", text.trim() );
-                    if( i==0 &&  response.length >1){
-                        data.textToTranslateArr[i].target= text.substring(2,text.length-1);
-                        
-                    } else if(  i==0 && response.length <= 1 ){
-                        data.textToTranslateArr[i].target= text.substring(2,text.length-2);
-                        
-                    } else if(  i == response.length-1 ){
-                        data.textToTranslateArr[i].target = text.substring(1,text.length-2);
-                    } else {
-                        data.textToTranslateArr[i].target = text.substring(1,text.length-1);
-                        
-                    }
+                        data.textToTranslateArr[i].target = text ;
                       
             }
-        }  
+        }
         var mergeTranslatedText = atlt_arrayUnique(data['textToTranslateArr'].concat(data['orginalArr']) ),
         textForTranslation = data['textToTranslateArr'],
         Emptytargets = []
@@ -717,12 +761,32 @@ function atlt_translate(data) {
         
             // ready to render editor
             editor.load(messages);
-            data.saveBtn.addClass( 'button-primary loco-flagged ' ).removeAttr("disabled");
+            data.saveBtn.addClass( 'button-primary loco-flagged' ).removeAttr("disabled");
             updateStatus();
             
-            data.thisBtn.text('Translated');
-            data.thisBtn.attr('disabled','disabled');
+            // update progress bar
+            $('#atlt-dialog .translated-label').text('Translated');
+            $('#atlt-dialog .translated-text').text(window.locoEditorStats.totalTranslated);
             
+            $('#atlt-dialog .atlt-progress-bar-value').width(window.locoEditorStats.totalTranslated);
+
+            var saved_time_msg = '<br/><br/><span style="border: 3px solid #14b75d;display: inline-block;padding: 3px;">Wahooo! You have saved your <strong>'+json_resp['stats']['time_saved']+'</strong> using <strong><a href="https://wordpress.org/support/plugin/automatic-translator-addon-for-loco-translate/reviews/#new-post" target="_new">Loco Automatic Translate Addon</a></strong>.</span><br/><br/>';
+
+            switch( window.locoEditorStats.totalTranslated ){
+                case "0%":
+                    $('#atlt-dialog .translated-label').text('Translating...');
+                    $('#atlt-dialog .translated-text').text('');
+                break;
+                case "100%":
+                    data.thisBtn.text('Translated');
+                    data.thisBtn.attr('disabled','disabled');
+                    // change cursor to 'default' state
+                    $('#atlt-dialog .atlt-final-message').html("<strong style='font-size:18px;display:inline-block;margin:5px auto;'>Translation Complete!</strong><br/>(Close this popup & Click <strong>Save</strong>)"+saved_time_msg);
+                    $('#atlt-dialog .atlt-ok.button').show();
+                    return;
+                break;
+            }
+
             // run through DOM and mark *(STAR) for newly translated
             for(var x=0;x<=Emptytargets.length;x++){
                 var source = Emptytargets[x];
@@ -730,6 +794,17 @@ function atlt_translate(data) {
                     return jQuery(this).text() == source 
                 }).addClass('po-unsaved');
             }
+
+            if( (window.locoEditorStats.untranslatedTextArr.textToTranslateArr).length == 0){
+                data.thisBtn.text('Translated');
+                data.thisBtn.attr('disabled','disabled');
+                // change cursor to 'default' state
+                $('#atlt-dialog .atlt-final-message').html("<strong style='font-size:18px;display:inline-block;margin:5px auto;'>Translation Complete!</strong><br/>(Close this popup & Click <strong>Save</strong>)<br/><br/>Text with HTML content can not be translated."+saved_time_msg);
+                $('#atlt-dialog .atlt-ok.button').show();
+                return;
+            }
+
+            jQuery(document).trigger('atlt_translated');
     });
   }
   
@@ -777,8 +852,9 @@ function atlt_arrayUnique(array) {
 function atlt_ajax_translation_request(data,type){
 
     const newArr=data.textToTranslateArr.map((item)=>{
-        if(item.source!==undefined){
-            return  obj='['+item.source+']';
+        if( typeof item.source!= 'undefined'){
+            //return  obj='['+item.source+']';
+            return  obj=  encodeURI( item.source );
         }
             });
     return jQuery.ajax({
@@ -787,18 +863,22 @@ function atlt_ajax_translation_request(data,type){
         data: {'action':'atlt_translation',
                 'sourceLan':data.sourceLang,
                 'targetLan':data.targetLang,
+                'totalCharacters': TotalCharacters,
                 'data':newArr
             },
+            done:function(res){
+                console.log(res)
+            }
        
     });
 }
 
 // refresh page on save only if there are pending translation
-jQuery(document).on('poSave',function(){
+/* jQuery(document).on('poSave',function(){
     if( locoEditorStats.totalTranslated != "100%" ){
         setTimeout(function(){ window.location.reload(); }, 500);
     }
-})
+}) */
  
     // ok, editor ready
     updateStatus();

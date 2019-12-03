@@ -2,8 +2,8 @@
 Contributors:narinder-singh,satindersingh,coolplugins
 Tags:loco,translate,translation,translator,localization,language,translations
 Requires at least:4.5
-Tested up to:5.2.1
-Stable tag:1.0.2
+Tested up to:5.2.2
+Stable tag:1.2
 License:GPLv2 or later
 License URI:http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -56,7 +56,19 @@ As per Yendex API terms to use:- The volume of the text translated: 1,000,000 ch
 2. Translations Using Yendex API
 
 == Changelog ==
-Version 1.0.2 | 08 July 2019
- - Fixed:Translations issues with Chinese language.
-Version 1.0 | 08 June 2019
- - New: Initial Plugin Release
+<strong>Version 1.2.1|13 Sep 2019</strong>
+Fixed: instant review popup notification bug fixed
+<strong>Version 1.2 | 02 Sep 2019</strong>
+Fixed: Mismatch translation strings in Turkish.
+Fixed: minor js issues.
+Imporved: minor textual changes
+Added: Feedback on plugin deactivation .
+<strong>Version 1.1 | 31 Aug 2019</strong>
+Added: Integrated automatic translation progress bar popup
+Added: Batch translation of all untranslated words in a single click.
+Fixed: Issue with html translation.
+Fixed: Minor javascript issues.
+<strong>Version 1.0.2 | 08 July 2019</strong>
+Fixed:Translations issues with Chinese language.
+<strong>Version 1.0 | 08 June 2019</strong>
+New: Initial Plugin Release

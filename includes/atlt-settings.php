@@ -44,7 +44,7 @@ if( !class_exists( 'Atlt_Settings_Panel' ) ){
                     array(
                         'id' => $this->PREFIX.'register',
                         'title' => __('Loco Automatic Translate Addon Settings', 'cmb2'),
-                    ),
+                    )
                 );
                 return $sections;
         }
@@ -56,6 +56,9 @@ if( !class_exists( 'Atlt_Settings_Panel' ) ){
         */
         public function get_settings_fields()
         {
+            $trans = get_option('atlt_grandTotal_translated');
+            $total_translation = empty($trans)?0:$trans;
+            $todays_total_translation = get_option('atlt_per_day_total_translated', 0);
             $settings_fields = array(
 
                 $this->PREFIX.'register'    =>  array(
@@ -65,10 +68,38 @@ if( !class_exists( 'Atlt_Settings_Panel' ) ){
                         'id'    => $this->PREFIX.'api-key',
                         'class' => $this->PREFIX.'settings-field',
                         'label'  => 'Yendex API Key:',
-                        'desc'  => '<a target="_blank" href="https://tech.yandex.com/translate/">Get Free Yendex API Key</a><br/>'.$this->welcome_tab(),
+                        'desc'  => '<a target="_blank" href="https://tech.yandex.com/translate/">Get Free Yendex API Key</a><br/>',
                         'type'  => 'text',
                         'placeholder'=>__('Enter API Key','cmb2'),
                         'default' => '',
+                    ),
+                    array(
+                        'name'  => $this->PREFIX.'index-per-request',
+                        'id'    => $this->PREFIX.'index-per-request',
+                        'class' => $this->PREFIX.'settings-field',
+                        'label'  => 'Index per request:',
+                        'desc'  => 'Number for index to send in per request.'.$this->welcome_tab(),
+                        'type'  => 'number',
+                        'placeholder'=>__('50','cmb2'),
+                        'default' => '50',
+                    ),
+                    array(
+                        'name'  => $this->PREFIX.'translated-grandtotal-char',
+                        'id'    => $this->PREFIX.'translated-grandtotal-char',
+                        'class' => $this->PREFIX.'settings-field',
+                        'label'  => 'Total translated charachters.',
+                        'desc'  => 'You have translated '.$total_translation.' charachters so far',
+                        'type'  => 'html',
+                        'default' => '50',
+                    ),
+                    array(
+                        'name'  => $this->PREFIX.'translated-todaystotal-char',
+                        'id'    => $this->PREFIX.'translated-todaystotal-char',
+                        'class' => $this->PREFIX.'settings-field',
+                        'label'  => 'Total translated charachters today.',
+                        'desc'  => 'You have translated '.$todays_total_translation.' charachters today',
+                        'type'  => 'html',
+                        'default' => '50',
                     ),
                     array(
                         'name'  => $this->PREFIX.'rating',
@@ -86,7 +117,7 @@ if( !class_exists( 'Atlt_Settings_Panel' ) ){
                         'type'  => 'html',
                         'default' => '',
                     )
-                )
+                ),
                 
             );
             return $settings_fields;
@@ -102,8 +133,7 @@ if( !class_exists( 'Atlt_Settings_Panel' ) ){
             $like_it_text='Rate Now! ★★★★★';
             $p_link=esc_url('https://wordpress.org/support/plugin/automatic-translator-addon-for-loco-translate/reviews/#new-post');
             $ajax_url=admin_url( 'admin-ajax.php' );
-            $html ='<p>Thanks for using Loco Automatic Translate Addon - WordPress plugin. We hope it meets your expectations! 
-            Please give us a quick rating, it works as a boost for us to keep working on more <a href="https://coolplugins.net/">Cool Plugins!</a></p>
+            $html ='<p>Thanks for using Loco Automatic Translate Addon - WordPress plugin. We hope it has saved your valuable time and efforts! <br/>Please give us a quick rating, it works as a boost for us to keep working on more <a href="https://coolplugins.net/">Cool Plugins!</a></p>
             <a href="'.$p_link.'" class="like_it_btn button button-primary" target="_new" title="'.$like_it_text.'">'.$like_it_text.'</a>
             ';            
             return $html;
