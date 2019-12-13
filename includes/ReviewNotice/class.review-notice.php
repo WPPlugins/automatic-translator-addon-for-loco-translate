@@ -1,7 +1,8 @@
 <?php
+namespace LocoAutoTranslateAddon\ALTLReviewNotice;
 
-if (!class_exists('atltFeedbackNotice')) {
-    class atltFeedbackNotice {
+if (!class_exists('ALTLReviewNotice')) {
+    class ALTLReviewNotice {
         /**
          * The Constructor
          */
@@ -42,14 +43,14 @@ if (!class_exists('atltFeedbackNotice')) {
          $installation_date = get_option( 'atlt-installDate' );
          $alreadyRated =get_option( 'atlt-ratingDiv' )!=false?get_option( 'atlt-ratingDiv'):"no";
          // check user already rated 
-         if( $alreadyRated=="yes") {
+        if( $alreadyRated=="yes") {
              return;
-            }
+           }
             
             // grab plugin installation date and compare it with current date
             $display_date = date( 'Y-m-d h:i:s' );
-            $install_date= new DateTime( $installation_date );
-            $current_date = new DateTime( $display_date );
+            $install_date= new \DateTime( $installation_date );
+            $current_date = new \DateTime( $display_date );
             $difference = $install_date->diff($current_date);
             $diff_days= $difference->days;
             // check if installation days is greator then week
@@ -68,8 +69,8 @@ if (!class_exists('atltFeedbackNotice')) {
      ///   $plugin_info = get_plugin_data( ATLT_PATH , true, true );
         $p_name='Loco Automatic Translate Addon';
         $like_it_text='Rate Now! ★★★★★';
-        $already_rated_text=esc_html__( 'I already rated it', 'atlt' );
-        $not_like_it_text=esc_html__( 'No, not good enough, i do not like to rate it!', 'atlt' );
+        $already_rated_text=esc_html__( 'I already rated it', 'atlt2' );
+        $not_like_it_text=esc_html__( 'Not Interested', 'atlt2' );
         $p_link=esc_url('https://wordpress.org/support/plugin/automatic-translator-addon-for-loco-translate/reviews/#new-post');
         $pro_url=esc_url('https://eventscalendartemplates.com/');
        
@@ -81,7 +82,8 @@ if (!class_exists('atltFeedbackNotice')) {
         <div class="callto_action">
         <ul>
             <li class="love_it"><a href="%5$s" class="like_it_btn button button-primary" target="_new" title="%6$s">%6$s</a></li>
-            <li class="already_rated"><a href="javascript:void(0);" class="already_rated_btn button atlt_dismiss_notice" title="%7$s">%7$s</a></li>            
+            <li class="already_rated"><a href="javascript:void(0);" class="already_rated_btn button atlt_dismiss_notice" title="%7$s">%7$s</a></li>  
+            <li class="already_rated"><a href="javascript:void(0);" class="already_rated_btn button atlt_dismiss_notice" title="%10$s">%10$s</a></li>           
         </ul>
         <div class="clrfix"></div>
         </div>
@@ -97,7 +99,8 @@ if (!class_exists('atltFeedbackNotice')) {
         $like_it_text,
         $already_rated_text,
         $ajax_url,// 8
-        $ajax_callback//9
+        $ajax_callback,//9
+        $not_like_it_text//10
       
         );
         

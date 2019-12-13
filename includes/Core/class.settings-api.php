@@ -1,8 +1,9 @@
 <?php
 
-if ( !class_exists( 'Atlt_Settings_API' ) ):
-class Atlt_Settings_API {
+namespace LocoAutoTranslateAddon\Core;
 
+if ( !class_exists( 'Settings_API' ) ):
+class Settings_API {
     /**
      * settings sections array
      *
@@ -30,6 +31,8 @@ class Atlt_Settings_API {
         wp_enqueue_media();
         wp_enqueue_script( 'wp-color-picker' );
         wp_enqueue_script( 'jquery' );
+        wp_enqueue_style('atlt-custom-style', ATLT_URL.'/assets/admin/custom-styles.css', null);
+     
     }
 
     /**

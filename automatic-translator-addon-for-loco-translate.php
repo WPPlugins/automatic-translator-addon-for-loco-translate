@@ -1,18 +1,19 @@
 <?php
 /*
-Plugin Name: Loco Automatic Translate Addon
-Description: Auto language translator add-on for Loco Translate plugin to translate plugins and themes translation files into any language via fully automatic machine translations via Yendex Translate API.
-Version: 1.2.1
-License: GPL2
+Plugin Name:Loco Automatic Translate Addon
+Description:Auto language translator add-on for Loco Translate plugin to translate plugins and themes translation files into any language via fully automatic machine translations via Yendex Translate API.
+Version:1.3
+License:GPL2
 Text Domain:atlt
 Domain Path:languages
 Author:Cool Plugins
-Author URI: https://coolplugins.net/
+Author URI:https://coolplugins.net/
  */
-
+namespace LocoAutoTranslateAddon;
+use  LocoAutoTranslateAddon\Helpers\Helpers;
  /**
  * @package Loco Automatic Translate Addon
- * @version 1.2.1
+ * @version 1.3
  */
 if (!defined('ABSPATH')) {
     die('WordPress Environment Not Found!');
@@ -21,28 +22,24 @@ if (!defined('ABSPATH')) {
 define('ATLT_FILE', __FILE__);
 define('ATLT_URL', plugin_dir_url(ATLT_FILE));
 define('ATLT_PATH', plugin_dir_path(ATLT_FILE));
-define('ATLT_VERSION', '1.2.1');
+define('ATLT_VERSION', '1.3');
 
 class LocoAutoTranslate
 {
 
     public function __construct()
     {
-
         register_activation_hook( ATLT_FILE, array( $this, 'atlt_activate' ) );
         register_deactivation_hook( ATLT_FILE, array( $this, 'atlt_deactivate' ) );
-        
-        add_action('init', array($this, 'atlt_include_files'));
         add_action('plugins_loaded', array($this, 'atlt_check_required_loco_plugin'));
-         
             /*** Template Setting Page Link inside Plugins List */
         add_filter('plugin_action_links_' . plugin_basename(__FILE__), array($this,'atlt_settings_page_link'));
 
         add_action( 'admin_enqueue_scripts', array( $this, 'atlt_enqueue_scripts') );
         add_action('wp_ajax_atlt_translation', array($this, 'atlt_translate_words'), 100);
-
-     //   delete_option("atlt-installDate");
-       //  delete_option("atlt-ratingDiv");
+        add_action('init',array($this,'checkStatus'));
+    
+    
     }
 
 
@@ -59,20 +56,36 @@ class LocoAutoTranslate
    | required php files
    |----------------------------------------------------------------------
    */
-   public function atlt_include_files()
+   public function include_files()
    {
-        require_once ATLT_PATH . 'includes/atls-functions.php';
-        require_once ATLT_PATH . 'includes/class.settings-api.php';
-        require_once ATLT_PATH . 'includes/atlt-settings.php';
-        new Atlt_Settings_Panel();
-
+        include_once ATLT_PATH . 'includes/Helpers/Helpers.php';
+        include_once ATLT_PATH . 'includes/Core/class.settings-api.php';
+        include_once ATLT_PATH . 'includes/Core/class.settings-panel.php';
+     
+        new Core\Settings_Panel();
+        //test
+   //   var_dump(Helpers::atlt_time_saved_on_translation(200));
+      // var_dump(Helpers::atlt_verification());
+    // delete_transient('atlt_per_day_translated');
+     //delete_option('atlt_per_day_total_translated');
+     // delete_option('atlt_grandTotal_translated');
+       
+       // $status=Helpers::atltVerification();
+     
+       // var_dump($status);
          if ( is_admin() ) {
-				require_once ATLT_PATH . 'feedback/admin-feedback-form.php';
-                require_once ATLT_PATH . "includes/atlt-feedback-notice.php";
-                new atltFeedbackNotice();
-            }
-   }
+            include_once ATLT_PATH . "includes/ReviewNotice/class.review-notice.php";
+            new ALTLReviewNotice\ALTLReviewNotice(); 
 
+            include_once ATLT_PATH . 'includes/Feedback/class.feedback-form.php';
+            new FeedbackForm\FeedbackForm();
+                //require_once ATLT_PATH . "includes/init-api.php";  
+            include_once ATLT_PATH . 'includes/Register/LocoAutomaticTranslateAddonPro.php';
+            } 
+   }
+   public function checkStatus(){
+         Helpers::checkPeriod();
+   }
    /*
    |----------------------------------------------------------------------
    | AJAX called to this function for translation
@@ -80,20 +93,20 @@ class LocoAutoTranslate
    */
    public function atlt_translate_words()
    {
-
-        $per_day_translation = get_transient( 'atlt_per_day_translated' );
-        $api_key = get_option('atlt_register');
+        $status=Helpers::atltVerification();
+        if($status['type']=="free" && $status['allowed']=="no"){
+            die(json_encode(array('code' => 800, 'message' => 'You have consumed daily limit')));
+        }
+        $api_key = Helpers::getAPIkey();
         $KEY = $api_key['atlt_api-key'];
         $lang = $_REQUEST['sourceLan'] . '-' . $_REQUEST['targetLan'];
-        $request_chars  = $_REQUEST['totalCharacters'];
-        
-        $todays_translation = atlt_extras::atlt_perday_translation( $request_chars );
-
-        $previous_translated_chars = intval( get_option('atlt_grandTotal_translated')==""?0:get_option('atlt_grandTotal_translated') );
-
-        $all_chars = intval( $previous_translated_chars+$request_chars );
-        update_option('atlt_grandTotal_translated', $all_chars );
-        
+        $request_chars  = $_REQUEST['requestChars'];
+        $totalChars  = $_REQUEST['totalCharacters'];
+        $nonce=$_REQUEST['nonce'];
+     if ( ! wp_verify_nonce( $nonce, 'atlt_nonce' ) ) {
+            die(json_encode(array('code' => 850, 'message' => 'Request Time Out. Please refresh your browser window.')));
+        } else {
+            // Do stuff here.
         $DATA = $_REQUEST['data'];
         if (empty($DATA)) {
             die(json_encode(array('code' => 900, 'message' => 'Empty request')));
@@ -106,22 +119,25 @@ class LocoAutoTranslate
         if (is_wp_error($response)) {
             return $response; // Bail early
         }
-
         $body = wp_remote_retrieve_body($response);
         $data = json_decode( $body, true);   // convert string into assoc array
+      
+        if($data['code']==200){
+        $today_translated = Helpers::todayTranslated( $request_chars);
+        $monthly_translated = Helpers::monthlyTranslated( $request_chars);
         /** Calculate the total time save on translation */
-        $session_time_saved = atlt_extras::atlt_time_saved_on_translation($request_chars);
-        $total_time_saved = atlt_extras::atlt_time_saved_on_translation($all_chars);
-        
+        $session_time_saved = Helpers::atlt_time_saved_on_translation( $totalChars);
+        $total_time_saved = Helpers::atlt_time_saved_on_translation($totalChars);
         $data['stats']=array(
-                        'todays_translation'=>$todays_translation,
-                        'total_translation'=>$all_chars,
+                        'todays_translation'=>$today_translated,
+                        'total_translation'=>$monthly_translated,
                         'time_saved'=> $session_time_saved,
-                        'total_time_saved'=>$total_time_saved
+                        'total_time_saved'=>$total_time_saved,
+                        'totalChars'=>$totalChars
                     );
-
+        }  
         die(json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
-
+     }
    }
 
    /*
@@ -167,13 +183,25 @@ class LocoAutoTranslate
        wp_register_script( 'loco-js-editor', ATLT_URL.'assets/js/loco-js-editor.js', array('loco-js-min-admin'),false, true);
        
        if (isset($_REQUEST['action']) && $_REQUEST['action'] == 'file-edit') {
-            /* wp_register_script('jquery-ui');
-            wp_register_style('jquery-ui'); */
+            $data=array();
             wp_enqueue_script('loco-js-editor');
-            wp_localize_script('loco-js-editor', 'ATLT',
-                array('api_key' => get_option('atlt_register')
-                )
-            );
+            $status=Helpers::atltVerification();
+            $nonce = wp_create_nonce('atlt_nonce');
+            if($status['type']=="free"){
+                $data['api_key']=Helpers::getAPIkey();
+                $data['info']=Helpers::atltVerification();
+                $data['nonce']=$nonce;
+            }else{
+                $data['api_key']=Helpers::getAPIkey();
+                $key=Helpers::getLicenseKey();
+                if(Helpers::validKey( $key)){
+                    $data['info']['type']="pro";
+                    $data['info']['allowed']="yes";
+                    $data['info']['licenseKey']=$key;
+                    $data['nonce']=$nonce;
+                }
+            }
+            wp_localize_script('loco-js-editor', 'ATLT', $data);
        }
 
    }
@@ -188,6 +216,7 @@ class LocoAutoTranslate
        update_option('atlt_version', $plugin_info['Version'] );
        update_option("atlt-installDate",date('Y-m-d h:i:s') );
        update_option("atlt-ratingDiv","no");
+       update_option("atlt-type","free");
    }
 
 
@@ -201,4 +230,11 @@ class LocoAutoTranslate
    }
 
 }
-new LocoAutoTranslate();
+
+function atlt_load_plugin(){
+    $atlt=new LocoAutoTranslate();
+    $atlt->include_files();
+}
+
+add_action( 'plugins_loaded', 'LocoAutoTranslateAddon\atlt_load_plugin' );
+
