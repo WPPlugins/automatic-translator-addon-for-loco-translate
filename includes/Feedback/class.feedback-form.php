@@ -39,12 +39,6 @@ class FeedbackForm{
     |-----------------------------------------------------------------|
     */
     public function show_deactivate_feedback_popup() {
-
-		if( isset( $GLOBALS['COOL_FEEDBACK_FORM'] ) ){
-			return;
-		}
-		$GLOBALS['COOL_FEEDBACK_FORM'] = true;
-		
 		$screen = get_current_screen();
 		if( !isset( $screen ) || $screen->id != 'plugins' ){
 			return;

@@ -577,37 +577,40 @@ function addAutoTranslationBtn(){
         $("#loco-toolbar").find("#cool-auto-translate-btn").remove();
     }
     const disabledBtn='<fieldset><button title="Buy PRO." id="cool-auto-translate-btn" disabled class="button has-icon icon-translate">Auto Translate</button><div style="max-width:320px; display:inline-block;margin-top: 4px;"><span style="font-size:12px;display:inline-block;margin-left:8px;">You have exceeded free translation limit. In order to extend the limit - <a target="_blank" style="font-size:14px;display:inline-block;margin-left:8px;" target="_blank" href="https://locotranslate.com/addon/loco-automatic-translate-premium-license-key/">Buy Premium License</a></span></div></fieldset>';
-
-    if( ATLT == '' || ATLT["api_key"] == '' || ATLT["api_key"]["atlt_api-key"]=='' ){
+    const apiKey=ATLT["api_key"]["atlt_api-key"];
+    const userType=ATLT["info"].type;
+    const allowed=ATLT["info"].allowed;
+    const today=ATLT["info"].today;
+    const total=ATLT["info"].total;
+    if( ATLT == '' || ATLT["api_key"] == '' || apiKey=='' ){
         $("#loco-toolbar").find("#loco-actions")
         .append('<fieldset><button title="Add API key to enable this feature." id="cool-auto-translate-btn" disabled class="button has-icon icon-translate">Auto Translate</button> <a style="font-size:9px;display:block;margin-left:8px;" target="_blank" href="https://tech.yandex.com/translate/">Get Free API Key</a></fieldset>');
         return; 
-    }else if( ATLT["info"]["allowed"]=="no" && ATLT["info"]["type"]=='free'){
+    }else if( allowed=="no" && userType=='free'){
         $("#loco-toolbar").find("#loco-actions")
         .append(disabledBtn);
         return; 
-    }else if(ATLT["info"]["today"]!==undefined && parseInt(ATLT["info"]["today"])>300000 && ATLT["info"]["type"]=='free'){
+    }else if(today!==undefined && parseInt(today)>300000 && userType=='free'){
         $("#loco-toolbar").find("#loco-actions")
         .append(disabledBtn);
         return; 
-    }else if(ATLT["info"]["total"]!==undefined && parseInt(ATLT["info"]["total"])>10000000
-     && ATLT["info"]["type"]=='free'){
+    }else if(total!==undefined && parseInt(total)>10000000
+     && userType=='free'){
         $("#loco-toolbar").find("#loco-actions")
         .append(disabledBtn);
         return; 
     }else if( window.locoEditorStats.totalTranslated != "100%" && window.locoEditorStats.totalWords > 0 ){
-        if(ATLT["info"]["type"]=='pro' && validLicenseKey(ATLT["info"]["licenseKey"])){
+        if(userType=='pro' && validLicenseKey(ATLT["info"]["licenseKey"])){
             $("#loco-toolbar").find("#loco-actions")
             .append('<fieldset><button id="cool-auto-translate-btn" class="button has-icon icon-translate">Auto Translate</button> <a style="font-size:9px;display:block;margin-left:8px;" target="_blank" href="http://translate.yandex.com/">Powered by Yandex.Translate</a></fieldset>');
         }else{
-            if(ATLT["info"]["today"]==undefined){
-                var today=100000;
+            if(today==undefined){
+                var todayChars=100000;
             }else{
-            var today=100000-parseInt(ATLT["info"]["today"]);
+            var todayChars=100000-parseInt(today);
             }
-            var total=3000000-parseInt(ATLT["info"]["total"]);
-            var freeBtn='<fieldset><button data-today-limit="'+today+'" data-total-limit="'+total+'"  id="cool-auto-translate-btn" class="button has-icon icon-translate">Auto Translate</button> <a style="font-size:9px;display:block;margin-left:8px;" target="_blank" href="http://translate.yandex.com/">Powered by Yandex.Translate</a></fieldset>';
-
+            var totalChars=3000000-parseInt(total);
+            var freeBtn='<fieldset><button data-today-limit="'+todayChars+'" data-total-limit="'+totalChars+'"  id="cool-auto-translate-btn" class="button has-icon icon-translate">Auto Translate</button> <a style="font-size:9px;display:block;margin-left:8px;" target="_blank" href="http://translate.yandex.com/">Powered by Yandex.Translate</a></fieldset>';
             $("#loco-toolbar").find("#loco-actions").append(freeBtn);
         }
     } else if( window.locoEditorStats.totalWords == 0){
@@ -624,49 +627,53 @@ $(document).ready(function(){
         addAutoTranslationBtn();
     }
     // main translate handler
-    let translationObj = {};
+    let dataObj = {};
     $(document)
     // Bind translate function to translate button
     .on("click", "#cool-auto-translate-btn", function() {
         var thisBtn=$(this);
-     var todayLimit= thisBtn.data('today-limit');
-       var totalLimit= thisBtn.data('total-limit');
+        var todayLimit= thisBtn.data('today-limit');
+        var totalLimit= thisBtn.data('total-limit');
       //  const targetLang=conf.locale.lang;
-        const apiKey = ATLT["api_key"]["lat_api-key"];
+        const apiKey = ATLT["api_key"]["atlt_api-key"];
 
         if(locoRawData!=undefined && locoRawData.length>0 && apiKey!='' ){
-            let untranslatedTextArr=locoRawData.filter((item,index)=>{
+            let untranslatedAllString=locoRawData.filter((item,index)=>{
                 // if(item.target===undefined || item.target=="" && savedIndex<=90){
                 if( (item.target===undefined || item.target=="") && (item.source).includes('</') == false && (item.source).includes('/>') == false && (item.source).includes('#') == false ){
                     return true;
                 }else{
                     HtmlStrings++;
-                }
-                
+                }      
             });
-                var countWords=untranslatedTextArr.length;
-            if(countWords>parseInt(todayLimit)){
+            // remove links from string
+            let untranslatedTextArr=untranslatedAllString.filter((item,index)=>{
+                if(ValidURL(item.source)){
+                    return false;
+                }else{
+                    return true;
+                }
+            });
+
+            if (untranslatedTextArr !== null) {
+                var countChars=0;
+                untranslatedTextArr.map(function(index){
+                    countChars +=index.source.length; 
+                });
+
+            if(countChars>parseInt(todayLimit)){
                alert('Your translation string are larger then available free limit.In order to extend limit Buy Pro license key');
             }else{
                 thisBtn.text('...Translating');
-           translationObj = {
-                sourceLang:'en',
-                targetLang:conf['locale']["lang"],
+               
+                dataObj = {  
                 textToTranslateArr:untranslatedTextArr,
-                orginalArr:conf.podata,
-                apiKey:apiKey,
                 thisBtn:$(this),
-                saveBtn: $('[data-loco="save"]')
                 };
-        if (translationObj.targetLang !== null && translationObj.textToTranslateArr !== null) {
-            var countChars=0;
-            untranslatedTextArr.map(function(index){
-                countChars +=index.source.length; 
-            });
-        
-           window.locoEditorStats.untranslatedTextArr = translationObj;
+       
+           window.locoEditorStats.dataObj = dataObj;
            jQuery(document).trigger('atlt_translated');
-           //atlt_translate(translationObj);
+        
             // load raw message data
            
             }  //
@@ -679,10 +686,13 @@ $(document).ready(function(){
 });
 
 jQuery(document).on('atlt_translated',function(){
-    let textToTranslate = window.locoEditorStats.untranslatedTextArr.textToTranslateArr
+    let textToTranslate = window.locoEditorStats.dataObj.textToTranslateArr
     let totalTranslated = window.locoEditorStats.totalTranslated
     const apiKey = ATLT["api_key"]["atlt_api-key"];
     const nonce=ATLT["nonce"];
+    const saveBtn=$('[data-loco="save"]');
+    const orignalstringArr=conf.podata;
+    const targetLang=conf['locale']["lang"];
     let indexRequest = 50;
     if( ATLT.api_key['atlt_index-per-request'] != "" && typeof ATLT.api_key['atlt_index-per-request'] != "undefined" ){
         indexRequest = ATLT.api_key['atlt_index-per-request'];
@@ -690,23 +700,20 @@ jQuery(document).on('atlt_translated',function(){
    
     if( typeof textToTranslate == "object" && textToTranslate.length >= 1 ){
         let translationO = {
-            sourceLang:'en',
-            targetLang:conf['locale']["lang"],
             textToTranslateArr:textToTranslate.slice(indexRequest),
-            orginalArr:conf.podata,
-            apiKey:apiKey,
-            thisBtn:window.locoEditorStats.untranslatedTextArr.thisBtn,
-            saveBtn: $('[data-loco="save"]')
+            thisBtn:window.locoEditorStats.dataObj.thisBtn,
             };
-        window.locoEditorStats.untranslatedTextArr = translationO;
+        window.locoEditorStats.dataObj = translationO;
+      
+      // partial data request
         let data =  {
             sourceLang:'en',
-            targetLang:conf['locale']["lang"],
+            targetLang:targetLang,
             textToTranslateArr:textToTranslate.slice(0,indexRequest),
-            orginalArr:conf.podata,
+            orginalArr:orignalstringArr,
             apiKey:apiKey,
-            thisBtn:window.locoEditorStats.untranslatedTextArr.thisBtn,
-            saveBtn: $('[data-loco="save"]'),
+            thisBtn:window.locoEditorStats.dataObj.thisBtn,
+            saveBtn:saveBtn,
             nonce:nonce
             };
           
@@ -839,7 +846,7 @@ function atlt_translate(data) {
                 }).addClass('po-unsaved');
             }
 
-            if( (window.locoEditorStats.untranslatedTextArr.textToTranslateArr).length == 0){
+            if( (window.locoEditorStats.dataObj.textToTranslateArr).length == 0){
                 data.thisBtn.text('Translated');
                 data.thisBtn.attr('disabled','disabled');
                 // change cursor to 'default' state
@@ -852,34 +859,6 @@ function atlt_translate(data) {
     });
   }
   
-// Abstract API request function
-function makeApiRequest(data, type) {
-    // send text to translate
-    url = "https://translate.yandex.net/api/v1.5/tr.json/translate";
-    url += "?key=" + data.apiKey;
-    url += "&lang="+data.sourceLang+'-'+ data.targetLang;
-    url += createEncodedString(data.textToTranslateArr);
-   
- // Return response from API
-
- const newArr=data.textToTranslateArr.map((item)=>{
-        if(item.source!==undefined){
-            return  obj={text:item.source};
-        }
-            });
- return $.ajax({
-    url: url,
-    type: type || "GET",
-    dataType:'jsonp',
-    data:newArr,
-    crossDomain:true,
-    headers: {
-      "Content-Type": "application/json",
-      Accept: "application/json"
-    }
-  }); 
-}
-
 function atlt_arrayUnique(array) {
     var a = array.concat();
     for(var i=0; i<a.length; ++i) {
@@ -892,6 +871,14 @@ function atlt_arrayUnique(array) {
     return a;
 }
 
+function ValidURL(str) {
+      var pattern = /(ftp|http|https):\/\/(\w+:{0,1}\w*@)?(\S+)(:[0-9]+)?(\/|\/([\w#!:.?+=&%@!\-\/]))?/;
+    if(!pattern.test(str)) {
+      return false;
+    } else {
+      return true;
+    }
+  }
 function atlt_ajax_translation_request(data,type){
 
     const newArr=data.textToTranslateArr.map((item)=>{
@@ -918,14 +905,7 @@ function atlt_ajax_translation_request(data,type){
     });
 }
 
-// refresh page on save only if there are pending translation
-/* jQuery(document).on('poSave',function(){
-    if( locoEditorStats.totalTranslated != "100%" ){
-        setTimeout(function(){ window.location.reload(); }, 500);
-    }
-}) */
- 
-    // ok, editor ready
+// ok, editor ready
     updateStatus();
  
     // clean up

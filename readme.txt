@@ -4,7 +4,7 @@ Tags:loco,translate,translation,translator,localization,language,translations,lo
 Requires at least:4.5
 Tested up to:5.3
 Requires PHP:5.6
-Stable tag:1.3
+Stable tag:trunk
 License:GPLv2 or later
 License URI:http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,9 +14,9 @@ Automatic language translator add-on for Loco Translate plugin to translate Word
 
 **Automatic Machine Translator Addon For Loco Translate**
 
-Install this plugin along with the famous **[Loco Translate](https://wordpress.org/plugins/loco-translate/)** plugin (**1,000,000+ Active Installations**) and automatically machine translate any WordPress plugin or theme translation files into any language.
+Install this plugin along with the famous **[Loco Translate](https://wordpress.org/plugins/loco-translate/)** plugin (**900,000+ Active Installations**) and automatically machine translate any WordPress plugin or theme translation files into any language.
 
-= Loco Addon Features (Locotranslate.com): =
+= Loco Addon Features ([LocoTranslate.com](https://locotranslate.com)): =
 * One-click translate any plugin or theme all translatable strings.
 * You can automatic translate upto **300,000 characters** daily free of cost (you can extend this limit via [premium license key](https://locotranslate.com/addon/loco-automatic-translate-premium-license-key/)).
 * Check auto translations inside Loco build-in editor to manually edit any machine translated string.
@@ -73,6 +73,14 @@ For **premium license** users:- The volume of the text translated: 1,000,000 cha
 3. Free License v/s Premium License
 
 == Changelog ==
+<strong>Version 1.3.2 | 13 DEC 2019</strong>
+<pre>
+Added:Integrated URL and link filters in String
+Added: Added string filters
+Improved: JS code
+Improved: feedback from
+Improved: minor issues
+</pre>
 <strong>Version 1.3 | 03 DEC 2019</strong>
 <pre>
 Added: Integrated translated characters stats tables

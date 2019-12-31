@@ -2,7 +2,7 @@
 /*
 Plugin Name:Loco Automatic Translate Addon
 Description:Auto language translator add-on for Loco Translate plugin to translate plugins and themes translation files into any language via fully automatic machine translations via Yendex Translate API.
-Version:1.3
+Version:1.3.2
 License:GPL2
 Text Domain:atlt
 Domain Path:languages
@@ -22,7 +22,7 @@ if (!defined('ABSPATH')) {
 define('ATLT_FILE', __FILE__);
 define('ATLT_URL', plugin_dir_url(ATLT_FILE));
 define('ATLT_PATH', plugin_dir_path(ATLT_FILE));
-define('ATLT_VERSION', '1.3');
+define('ATLT_VERSION', '1.3.2');
 
 class LocoAutoTranslate
 {
@@ -38,8 +38,9 @@ class LocoAutoTranslate
         add_action( 'admin_enqueue_scripts', array( $this, 'atlt_enqueue_scripts') );
         add_action('wp_ajax_atlt_translation', array($this, 'atlt_translate_words'), 100);
         add_action('init',array($this,'checkStatus'));
-    
-    
+       
+        add_action('plugins_loaded', array($this,'include_files'));
+         
     }
 
 
@@ -61,18 +62,7 @@ class LocoAutoTranslate
         include_once ATLT_PATH . 'includes/Helpers/Helpers.php';
         include_once ATLT_PATH . 'includes/Core/class.settings-api.php';
         include_once ATLT_PATH . 'includes/Core/class.settings-panel.php';
-     
         new Core\Settings_Panel();
-        //test
-   //   var_dump(Helpers::atlt_time_saved_on_translation(200));
-      // var_dump(Helpers::atlt_verification());
-    // delete_transient('atlt_per_day_translated');
-     //delete_option('atlt_per_day_total_translated');
-     // delete_option('atlt_grandTotal_translated');
-       
-       // $status=Helpers::atltVerification();
-     
-       // var_dump($status);
          if ( is_admin() ) {
             include_once ATLT_PATH . "includes/ReviewNotice/class.review-notice.php";
             new ALTLReviewNotice\ALTLReviewNotice(); 
@@ -180,7 +170,7 @@ class LocoAutoTranslate
    function atlt_enqueue_scripts(){
        
        wp_deregister_script('loco-js-editor');
-       wp_register_script( 'loco-js-editor', ATLT_URL.'assets/js/loco-js-editor.js', array('loco-js-min-admin'),false, true);
+       wp_register_script( 'loco-js-editor', ATLT_URL.'assets/js/loco-js-editor.min.js', array('loco-js-min-admin'),false, true);
        
        if (isset($_REQUEST['action']) && $_REQUEST['action'] == 'file-edit') {
             $data=array();
@@ -230,11 +220,7 @@ class LocoAutoTranslate
    }
 
 }
-
-function atlt_load_plugin(){
-    $atlt=new LocoAutoTranslate();
-    $atlt->include_files();
-}
-
-add_action( 'plugins_loaded', 'LocoAutoTranslateAddon\atlt_load_plugin' );
+  
+$atlt=new LocoAutoTranslate();
+  
 
