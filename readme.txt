@@ -14,9 +14,9 @@ Automatic language translator add-on for Loco Translate plugin to translate Word
 
 **Automatic Machine Translator Addon For Loco Translate**
 
-Install this plugin along with the famous **[Loco Translate](https://wordpress.org/plugins/loco-translate/)** plugin (**900,000+ Active Installations**) and automatically machine translate any WordPress plugin or theme translation files into any language.
+Install this plugin along with the famous **[Loco Translate](https://wordpress.org/plugins/loco-translate/)** plugin (**1+ Million Active Installations**) and automatically machine translate any WordPress plugin or theme translation files into any language.
 
-= Loco Addon Features ([LocoTranslate.com](https://locotranslate.com)): =
+= Loco Addon Features: =
 * One-click translate any plugin or theme all translatable strings.
 * You can automatic translate upto **300,000 characters** daily free of cost (you can extend this limit via [premium license key](https://locotranslate.com/addon/loco-automatic-translate-premium-license-key/)).
 * Check auto translations inside Loco build-in editor to manually edit any machine translated string.
@@ -27,6 +27,8 @@ Install this plugin along with the famous **[Loco Translate](https://wordpress.o
 = FREE v/s Premium License Key: =
 * Free License - can automatic transalte **300,000 characters / day** & **1,000,000 characters / month**.
 * Premium License - can automatic translate **1,000,000 characters** / day & **10,000,000 characters / month**.
+* Free License - can only automatic translate **plain text strings**.
+* Premium License - can also automatic translate **strings with HTML**.
 * Free License Users - can ask for support only via WordPress Support Forum (**Support time:- 7-10 days**).
 * Premium License Users - will receive quick support via email - contact@coolplugins.net (**Support time:- 24-48 hours**).
 * Buy Premium License - **[$9 / Half Year](https://locotranslate.com/addon/loco-automatic-translate-premium-license-key/)** or **[$15 / Year](https://locotranslate.com/addon/loco-automatic-translate-premium-license-key/)**
@@ -73,6 +75,22 @@ For **premium license** users:- The volume of the text translated: 1,000,000 cha
 3. Free License v/s Premium License
 
 == Changelog ==
+<strong>Version 1.4.1 | 8 JAN 2020</strong>
+<pre>
+Fixed:Minor JS bug fixes
+</pre>
+<strong>Version 1.4 | 31 DEC 2019</strong>
+<pre>
+Added: Integrated HTML String Translation Feature
+Added: Supported Norwegian and other missing languages
+Added: Integrated Translation settings popup.
+Imporved: Optimized code
+Improved: Updated Preloader
+Fixed: Unsaved string highlighting issue
+Fixed: minor JS issues
+Fixed: Wrong characters calculation bug
+
+</pre>
 <strong>Version 1.3.2 | 13 DEC 2019</strong>
 <pre>
 Added:Integrated URL and link filters in String

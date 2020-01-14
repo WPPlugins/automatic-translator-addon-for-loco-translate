@@ -58,7 +58,7 @@ if( !class_exists( 'Settings_Panel' ) ){
         {
             $month = get_option('atlt_translation_month');
             $today = ('atlt_translation_day');
-            
+       //    do_action('testRequest');
             $total_translation = get_option('atlt_month_translated_chars', 0);
             $todays_total_translation = get_option('atlt_perday_translated_chars', 0);
             $a_per_day=0;
@@ -123,7 +123,7 @@ if( !class_exists( 'Settings_Panel' ) ){
                     <th>'.number_format($pro_per_mon).' / Month</th>
                 </tr>
                 </table>';
-
+          
             $settingArr[]=array(
                 'name'  => $this->PREFIX.'api-key',
                 'id'    => $this->PREFIX.'api-key',
@@ -211,7 +211,6 @@ if( !class_exists( 'Settings_Panel' ) ){
         public function screenshort(){
             
             $src = ATLT_URL .'assets/images/screenshot-1.gif';
-            
             $html = '<img src="'.$src.'" width="100%">';
 
             return $html;

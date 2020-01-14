@@ -170,6 +170,11 @@ require_once "LocoAutomaticTranslateAddonProBase.php";
                 <td>Quick Support Via Email<br/><strong>contact@coolplugins.net</strong></td>
                 <td>WordPress Free Forum Support!<br/><strong>(Support Time: 7 – 10 days)</strong></td>
                 </tr>
+                <tr>
+                <td>HTML Support</td>
+                <td><strong>Yes</strong></td>
+                <td>No</td>
+                </tr>
                 </table>
                 <br/>
                 <h3><a href='https://locotranslate.com/addon/loco-automatic-translate-premium-license-key/' target='_blank'>Buy Premium License Key - <strong>Just $9 / Half Year</strong> or <strong>$15 / Year</strong></a></h3>
