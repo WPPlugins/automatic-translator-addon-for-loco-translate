@@ -1,8 +1,8 @@
 <?php
 /*
 Plugin Name:Loco Automatic Translate Addon
-Description:Auto language translator add-on for Loco Translate plugin to translate plugins and themes translation files into any language via fully automatic machine translations via Yendex Translate API.
-Version:1.4.1
+Description:Auto language translator add-on for Loco Translate plugin to translate plugins and themes translation files into any language via fully automatic machine translations via yandex Translate API.
+Version:1.5
 License:GPL2
 Text Domain:atlt
 Domain Path:languages
@@ -13,7 +13,7 @@ namespace LocoAutoTranslateAddon;
 use  LocoAutoTranslateAddon\Helpers\Helpers;
  /**
  * @package Loco Automatic Translate Addon
- * @version 1.4.1
+ * @version 1.5
  */
 if (!defined('ABSPATH')) {
     die('WordPress Environment Not Found!');
@@ -22,7 +22,7 @@ if (!defined('ABSPATH')) {
 define('ATLT_FILE', __FILE__);
 define('ATLT_URL', plugin_dir_url(ATLT_FILE));
 define('ATLT_PATH', plugin_dir_path(ATLT_FILE));
-define('ATLT_VERSION', '1.4.1');
+define('ATLT_VERSION', '1.5');
 
 class LocoAutoTranslate
 {
@@ -37,7 +37,7 @@ class LocoAutoTranslate
         add_action('wp_ajax_atlt_translation', array($this, 'atlt_translate_string_callback'), 100);
         add_action('init',array($this,'checkStatus'));
         add_action('plugins_loaded', array($this,'include_files'));
-        add_action('testRequest',array($this,'testHtmltranslation'));
+      
     }
 
     /**
@@ -67,6 +67,7 @@ class LocoAutoTranslate
                 //require_once ATLT_PATH . "includes/init-api.php";  
             include_once ATLT_PATH . 'includes/Register/LocoAutomaticTranslateAddonPro.php';
             } 
+        
    }
    public function checkStatus(){
          Helpers::checkPeriod();
@@ -105,41 +106,37 @@ class LocoAutoTranslate
    }
 
    /*
-   |------------------------------------------------------------------------
-   |  Enqueue required JS file
-   |------------------------------------------------------------------------
-   */
-   function atlt_enqueue_scripts(){
-       
-       wp_deregister_script('loco-js-editor');
-       wp_register_script( 'loco-js-editor', ATLT_URL.'assets/js/loco-js-editor.min.js', array('loco-js-min-admin'),false, true);
-       
-       if (isset($_REQUEST['action']) && $_REQUEST['action'] == 'file-edit') {
-            $data=array();
-            wp_enqueue_script('loco-js-editor');
-            $status=Helpers::atltVerification();
-            $nonce = wp_create_nonce('atlt_nonce');
-            if($status['type']=="free"){
-                $data['api_key']=Helpers::getAPIkey();
-                $data['info']=Helpers::atltVerification();
-                $data['nonce']=$nonce;
-            }else{
-                $data['api_key']=Helpers::getAPIkey();
-                $key=Helpers::getLicenseKey();
-                if(Helpers::validKey( $key)){
-                    $data['info']['type']="pro";
-                    $data['info']['allowed']="yes";
-                    $data['info']['licenseKey']=$key;
-                    $data['nonce']=$nonce;
-                }
+   |------------------------------------------------------
+   |   Send Request to  yandex API
+   |------------------------------------------------------
+  */
+  public function yandex_api_call($stringArr,$target_language,$source_language,$requestType,$apiKey){
+        // create query string 
+        $queryString='';
+        $langParam = $source_language.'-'.$target_language;
+      
+        if(is_array($stringArr)){
+            foreach($stringArr as $str){
+                $queryString.='&text='.urlencode($str);
             }
-            $extraData['preloader_path']=ATLT_URL.'/assets/images/preloader.gif';
-            wp_localize_script('loco-js-editor', 'ATLT', $data);
-            wp_localize_script('loco-js-editor', 'extradata', $extraData);
-            
-       }
+        }
+        // build query
+        $buildReqURL='';
+        $buildReqURL.='https://translate.yandex.net/api/v1.5/tr.json/translate';
+        $buildReqURL.='?key=' . $apiKey . '&lang=' . $langParam.'&format='.$requestType;
+        $buildReqURL.=$queryString;
+        // get API response 
+        $response = wp_remote_get($buildReqURL, array('timeout'=>'180'));
 
-   }
+        if (is_wp_error($response)) {
+            return $response; // Bail early
+        }
+        $body = wp_remote_retrieve_body($response);
+        // convert string into assoc array
+        $data = json_decode( $body, true);  
+        return $data; 
+    }
+
 
     /*
    |----------------------------------------------------------------------
@@ -155,74 +152,238 @@ class LocoAutoTranslate
                // user status
            $status=Helpers::atltVerification();
            if($status['type']=="free" && $status['allowed']=="no"){
-               die(json_encode(array('code' => 800, 'message' => 'You have consumed daily limit')));
+               die(json_encode(array('code' => 800, 'message' => 'You have cons med daily limit')));
            }
-
-           // grab API keys
-           $api_key_arr = Helpers::getAPIkey();
-           $apiKey = $api_key_arr['atlt_api-key'];
            // get request vars
            if (empty($_REQUEST['data'])) {
                die(json_encode(array('code' => 900, 'message' => 'Empty request')));
            }  
-
        if(isset($_REQUEST['data'])){
-
+           $responseArr=array();
+           $response=array();
+         
            $requestData = $_REQUEST['data'];
            $targetLang=$_REQUEST['targetLan'];
            $sourceLang=$_REQUEST['sourceLan'];
-           if($targetLang=="nb"){
+           if($targetLang=="nb" || $targetLang=="nn"){
                $targetLang="no";
            }
-           $lang = $sourceLang.'-'.$targetLang;
+        
            $request_chars  = $_REQUEST['requestChars'];
            $totalChars  = $_REQUEST['totalCharacters'];
-           $requestType=$_REQUEST['strType'];   
-         
-      
-       // create query string 
-       $queryString='';
-       $stringArr= json_decode(stripslashes($requestData),true);  
-       if(is_array($stringArr)){
-           foreach($stringArr as $str){
-               $queryString.='&text='.urlencode($str);
-           }
-       }
-       // build query
-       $buildReqURL='';
-       $buildReqURL.='https://translate.yandex.net/api/v1.5/tr.json/translate';
-       $buildReqURL.='?key=' . $apiKey . '&lang=' . $lang.'&format='.$requestType;
-       $buildReqURL.=$queryString;
-       // get API response 
-        $response = wp_remote_get($buildReqURL, array('timeout'=>'180'));
-   
-       if (is_wp_error($response)) {
-           return $response; // Bail early
-       }
-       $body = wp_remote_retrieve_body($response);
-       $data = json_decode( $body, true);   // convert string into assoc array
+           $requestType=$_REQUEST['strType'];  
+           $apiType=$_REQUEST['apiType'];  
+           $stringArr= json_decode(stripslashes($requestData),true);  
+          
+            if($apiType=="google"){
+                $g_api_key= Helpers::getAPIkey("google");
+                if(empty($g_api_key)||$g_api_key==""){
+                    die(json_encode(array('code' => 902, 'message' => 'You have not Entered Google Translate API Key')));  
+                }
+                $apiKey = $g_api_key;
+
+                if(is_array( $stringArr)&& !empty($stringArr))
+                {
+                    $response=$this->translate_array($stringArr,$targetLang,$sourceLang, $apiKey);
+                    if(is_array($response)&& count($response)>=1)
+                    {
+                    $responseArr['translatedString']=$response;
+                    $responseArr['code']=200;   
+                        // grab translation count data
+                    $responseArr['stats']= $this->saveStringsCount($request_chars,$totalChars,$apiType);
+                     }else{
+
+                    $responseArr['code']=500;  
+                    $responseArr['message']=$response;
+                    
+                     }
+            }
+            }else{
+                   // grab API keys
+                   $api_key = Helpers::getAPIkey("yandex");
+                  
+                   if(empty($api_key)|| $api_key==""){
+                    die(json_encode(array('code' => 902, 'message' => 'You have not Entered yandex API Key')));  
+                   }
+                   $apiKey = $api_key;
+                if(is_array( $stringArr)&& !empty($stringArr))
+                {
+                   $response=$this->yandex_api_call($stringArr,$targetLang,$sourceLang,$requestType,$apiKey);
+
+                   if(is_array($response) && $response['code']==200)
+                    {
+                        // grab translation count data
+                    $responseArr['code']=200;       
+                    $responseArr['translatedString']= $response['text'];        
+                    $responseArr['stats']= $this->saveStringsCount($request_chars,$totalChars,$apiType);
+                    }else{
+                     $responseArr['code']=500;  
+                     $responseArr['message']=$response['errors']['http_request_failed'];
+                    }
+                 }
+            }
+           
+            die(json_encode($responseArr, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
      
-       if($data['code']==200){
-           // grab translation count data
-       $today_translated = Helpers::todayTranslated( $request_chars);
-       $monthly_translated = Helpers::monthlyTranslated( $request_chars);
-       /** Calculate the total time save on translation */
-       $session_time_saved = Helpers::atlt_time_saved_on_translation( $totalChars);
-       $total_time_saved = Helpers::atlt_time_saved_on_translation($totalChars);
-      // create response array
-       $data['stats']=array(
-                       'todays_translation'=>$today_translated,
-                       'total_translation'=>$monthly_translated,
-                       'time_saved'=> $session_time_saved,
-                       'total_time_saved'=>$total_time_saved,
-                       'totalChars'=>$totalChars
-                   );
        }  
-       die(json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+     
     }
 
-   }
-  }
+ }
+  
+
+   
+    public function saveStringsCount($request_chars,$totalChars,$apiType)
+    {
+        if($apiType=="google"){
+            $today_translated = Helpers::gTodayTranslated( $request_chars);
+            $monthly_translated = Helpers::gMonthlyTranslated( $request_chars);
+        }else{
+        $today_translated = Helpers::todayTranslated( $request_chars);
+        $monthly_translated = Helpers::monthlyTranslated( $request_chars);
+        }
+        /** Calculate the total time save on translation */
+        $session_time_saved = Helpers::atlt_time_saved_on_translation( $totalChars);
+        $total_time_saved = Helpers::atlt_time_saved_on_translation($totalChars);
+        // create response array
+      
+        $stats=array(
+                        'todays_translation'=>$today_translated,
+                        'total_translation'=>$monthly_translated,
+                        'time_saved'=> $session_time_saved,
+                        'total_time_saved'=>$total_time_saved,
+                        'totalChars'=>$totalChars
+                    );
+        return $stats;
+    }
+  /*
+   |------------------------------------------------------
+   |   Send Request to API
+   |------------------------------------------------------
+  */
+   /**
+     * @param array $strings_array          Array of string to translate
+     * @return array|WP_Error               Response
+     */
+    public function send_request( $source_language, $target_language, $strings_array,$apiKey ){
+       // $apiKey='AIzaSyAA575IhTNuMrgS-ISe23WlGmjs4LGZu58';
+
+        /* build our translation request */
+        $translation_request = 'key='.$apiKey;
+      
+        $translation_request .= '&source='.$source_language;
+        $translation_request .= '&target='.$target_language;
+        foreach( $strings_array as $new_string ){
+            $translation_request .= '&q='.rawurlencode($new_string);
+        }
+       // $referer =
+
+        /* Due to url length restrictions we need so send a POST request faked as a GET request and send the strings in the body of the request and not in the URL */
+        $response = wp_remote_post( "https://www.googleapis.com/language/translate/v2", array(
+                'headers' => array(
+                    'X-HTTP-Method-Override' => 'GET', //this fakes a GET request
+                //    'Referer'                => $referer
+                ),
+                'body' => $translation_request,
+            )
+        );
+        return $response;
+    }
+
+
+
+   /*
+   |------------------------------------------------------
+   |   Translate Array
+   |------------------------------------------------------
+   */
+
+    /**
+     * Returns an array with the API provided translations of the $new_strings array.
+     */
+    public function translate_array($new_strings, $target_language_code, $source_language_code,$api_key ){
+      
+        if( empty( $new_strings ) )
+            return array();
+
+        $source_language =$source_language_code;
+        $target_language = $target_language_code;
+
+        $translated_strings = array();
+
+        /* split our strings that need translation in chunks of maximum 128 strings because Google Translate has a limit of 128 strings */
+        $new_strings_chunks = array_chunk( $new_strings, 128, true );
+        /* if there are more than 128 strings we make multiple requests */
+        foreach( $new_strings_chunks as $new_strings_chunk ){
+            $response = $this->send_request( $source_language, $target_language, $new_strings_chunk,$api_key );
+            /* analyze the response */
+            if ( is_array( $response ) && ! is_wp_error( $response ) ) {
+
+                /* decode it */
+                $translation_response = json_decode( $response['body'] );
+                if( !empty( $translation_response->error ) ){
+                    return array(); // return an empty array if we encountered an error. This means we don't store any translation in the DB
+                }
+                else{
+                    /* if we have strings build the translation strings array and make sure we keep the original keys from $new_string */
+                    $translations = $translation_response->data->translations;
+                    $i = 0;
+                    foreach( $new_strings_chunk as $key => $old_string ){
+                        if( !empty( $translations[$i]->translatedText ) ) {
+                            $translated_strings[$key] = $translations[$i]->translatedText;
+                        }
+                        $i++;
+                    }
+                }
+            }
+    
+        }
+
+        // will have the same indexes as $new_string or it will be an empty array if something went wrong
+        return $translated_strings;
+    }
+
+     /*
+   |------------------------------------------------------------------------
+   |  Enqueue required JS file
+   |------------------------------------------------------------------------
+   */
+   function atlt_enqueue_scripts(){
+    wp_deregister_script('loco-js-editor');
+    wp_register_script( 'sweet-alert', ATLT_URL.'assets/sweetalert/sweetalert.min.js', array('loco-js-min-admin'),false, true);
+    wp_register_script( 'loco-js-editor', ATLT_URL.'assets/js/loco-js-editor.js', array('loco-js-min-admin'),false, true);
+    
+    if (isset($_REQUEST['action']) && $_REQUEST['action'] == 'file-edit')
+     {
+         $data=array();
+         wp_enqueue_script('sweet-alert');
+         wp_enqueue_script('loco-js-editor');
+         $status=Helpers::atltVerification();
+
+         $data['api_key']['yApiKey']=Helpers::getAPIkey("yandex");
+         $data['info']['yAvailableChars']=Helpers::getAvailableChars("yandex");
+         $data['nonce']= wp_create_nonce('atlt_nonce');
+
+         if($status['type']=="free"){
+             $data['info']=Helpers::atltVerification();
+         }else{
+             $data['api_key']['gApiKey']=Helpers::getAPIkey("google");
+             $key=Helpers::getLicenseKey();
+             if(Helpers::validKey( $key)){
+                 $data['info']['type']="pro";
+                 $data['info']['allowed']="yes";
+                 $data['info']['licenseKey']=$key;
+                 $data['info']['gAvailableChars']=Helpers::getAvailableChars("google");
+             }
+         }
+
+         $extraData['preloader_path']=ATLT_URL.'/assets/images/preloader.gif';
+         wp_localize_script('loco-js-editor', 'ATLT', $data);
+         wp_localize_script('loco-js-editor', 'extradata', $extraData);
+         
+    }
+
+}
 
    /*
    |------------------------------------------------------
@@ -236,6 +397,7 @@ class LocoAutoTranslate
        update_option("atlt-ratingDiv","no");
        update_option("atlt-type","free");
    }
+
 
 
    /*

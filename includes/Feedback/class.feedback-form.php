@@ -162,4 +162,3 @@ class FeedbackForm{
 
     }
 }
-new FeedbackForm;

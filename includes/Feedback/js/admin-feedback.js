@@ -15,6 +15,7 @@
             },200,function(){
                 $("#cool-plugins-deactivate-feedback-dialog-wrapper").removeClass('hide-feedback-popup');
                 $("#cool-plugins-deactivate-feedback-dialog-wrapper").find('#cool-plugin-submitNdeactivate').addClass(plugin_slug);
+                $("#cool-plugins-deactivate-feedback-dialog-wrapper").find('#cool-plugin-skipNdeactivate').addClass(plugin_slug);
             });
         });
 
@@ -90,7 +91,7 @@
 
         });
 
-        $(document).on('click', '#cool-plugin-skipNdeactivate', function(){
+        $(document).on('click', '#cool-plugin-skipNdeactivate.'+plugin_slug+':not(".button-deactivate")', function(){
             $('#cool-plugin-submitNdeactivate').remove();
             $('#cool-plugin-skipNdeactivate').addClass('button-deactivate');
             $('#cool-plugin-skipNdeactivate').attr('id','deactivating-plugin');

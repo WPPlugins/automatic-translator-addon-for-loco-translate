@@ -141,7 +141,7 @@ require_once "LocoAutomaticTranslateAddonProBase.php";
                     <?php
                 }
                 ?>
-    		    <p><?php _e("Enter your license key below to <strong>increase auto translation limit</strong> and get premium support.",$this->slug);?></p>
+    		    <p><?php _e("Enter your license key below to <strong>increase auto translation limit</strong> and get premium support & features.",$this->slug);?></p>
                 <style>
                 table.loco-addon-license tr th, table.loco-addon-license tr td {
                     border: 1px solid #bbb;
@@ -151,33 +151,56 @@ require_once "LocoAutomaticTranslateAddonProBase.php";
                 </style>
                 <table class="loco-addon-license">
                 <tr>
-                <th>Translation Limit</th>
-                <th>Premium License</th>
+                <th>Features</th>
                 <th>Free License</th>
+                <th>Premium License</th>
                 </tr>
                 <tr>
-                <td>Daily Limit</td>
-                <td><strong>1,000,000 Characters</strong></td>
-                <td>300,000 Characters</td>
+                <td>Yendex Translate API</td>
+                <td>Available</td>
+                <td>Available</td>
                 </tr>
                 <tr>
-                <td>Monthly Limit</td>
-                <td><strong>10,000,000 Characters</strong></td>
-                <td>1,000,000 Characters</td>
+                <td>Yendex API - free translation limit</td>
+                <td>300,000 char / day<br/>1,000,000 char / month</td>
+                <td>1,000,000 char / day<br/>10,000,000 char / month</td>
                 </tr>
                 <tr>
+                <td>Google Translate API</td>
+                <td>Not Available</td>
+                <td>Available</td>
+                </tr>
+                <tr>
+                <td>Google API - free translation limit</td>
+                <td>Not Available</td>
+                <td>500,000 char / month</td>
+                </tr>
+                <td>Microsoft Translate API</td>
+                <td>Not Available</td>
+                <td>Coming Soon...</td>
+                </tr>
+                <tr>
+                <td>Microsoft API - free translation limit</td>
+                <td>Not Available</td>
+                <td>2,000,000 char / month</td>
+                </tr>
+                <tr>
+                <td>HTML Translation Support</td>
+                <td>Not Available</td>
+                <td>Available for Yendex API</td>
+                </tr>
+                <tr>
+                <td>Reset Translations</td>
+                <td>Not Available</td>
+                <td>Available</td>
+                </tr>
                 <td>Support</td>
                 <td>Quick Support Via Email<br/><strong>contact@coolplugins.net</strong></td>
                 <td>WordPress Free Forum Support!<br/><strong>(Support Time: 7 – 10 days)</strong></td>
                 </tr>
-                <tr>
-                <td>HTML Support</td>
-                <td><strong>Yes</strong></td>
-                <td>No</td>
-                </tr>
                 </table>
                 <br/>
-                <h3><a href='https://locotranslate.com/addon/loco-automatic-translate-premium-license-key/' target='_blank'>Buy Premium License Key - <strong>Just $9 / Half Year</strong> or <strong>$15 / Year</strong></a></h3>
+                <h3><a href='https://locotranslate.com/addon/loco-automatic-translate-premium-license-key/#pricing' target='_blank'>Buy Premium License Key - <strong>($12 - $89)</strong></a></h3>
                 <br/>
     		    <div class="el-license-field">
     			    <label for="el_license_key"><?php _e("Enter License code",$this->slug);?></label>

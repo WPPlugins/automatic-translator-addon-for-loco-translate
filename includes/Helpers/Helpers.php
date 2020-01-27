@@ -43,6 +43,37 @@ class Helpers{
             }
             return $month_total_translated;
     }
+    /* google chars stats*/
+    public static function gTodayTranslated($value = 0)
+    {
+        $now_translated = $value;
+         if (false===($today= get_transient('g_translation_day'))) {
+            delete_option('g_perday_translated_chars');
+            update_option('g_perday_translated_chars', $now_translated);
+            set_transient('g_translation_day', 'true', DAY_IN_SECONDS);
+            $today_total_translated=$now_translated;
+        } else {
+            $already_translated = intval(get_option('g_perday_translated_chars'));
+            $today_total_translated = $already_translated+$now_translated;
+            update_option('g_perday_translated_chars', $today_total_translated);
+        }
+        return $today_total_translated;
+    }
+    // count monthly translated strings
+    public static function gMonthlyTranslated($value = 0){
+            $now_translated=$value;
+            if (false===($month= get_transient('g_translation_month'))) {
+                delete_option('g_month_translated_chars');
+                update_option('g_month_translated_chars',$now_translated);
+                set_transient('g_translation_month', 'true', MONTH_IN_SECONDS);
+                $month_total_translated=$now_translated;
+            } else {
+                $already_translated = intval(get_option('g_month_translated_chars'));
+                $month_total_translated= $already_translated+$now_translated;
+                update_option('g_month_translated_chars', $month_total_translated);
+            }
+            return $month_total_translated;
+    }
     // check timing
     public static function checkPeriod(){
         $today=get_transient('atlt_translation_day');
@@ -81,21 +112,50 @@ class Helpers{
                $allowed='yes';
             }
         }
-        $info['allowed']= $allowed;
+      
+       $info['allowed']= $allowed;
         return $info;
     }
     // return user type
     public static function userType(){
         $type='';
-        if(get_option('atlt-type')==false || get_option('atlt-type')=='free'){
+      if(get_option('atlt-type')==false || get_option('atlt-type')=='free'){
             return $type='free';
         }else if(get_option('atlt-type')=='pro'){
             return $type='pro';
-        }
+        }  
+       
     }
 
-    public static function getAPIkey(){
-       return $key= get_option('atlt_register');
+    public static function getAvailableChars($source)
+    {
+        $availableChars=0;
+        if($source=="yandex"){
+            $a_per_day=1000000;
+            $today_total_translated = get_option('atlt_perday_translated_chars', 0);
+            $availableChars=$a_per_day-$today_total_translated; 
+        }else{
+            $a_per_mon=500000;
+            $total_translation = get_option('g_month_translated_chars', 0);
+            $availableChars=$a_per_mon-$total_translation;
+        }
+        return $availableChars;
+    }
+
+    public static function getAPIkey($source){
+        $key='';
+        $keys_arr= get_option('atlt_register');
+        if($source=="google"){
+            if(isset($keys_arr['atlt_google-api-key'])){
+                $key=$keys_arr['atlt_google-api-key'];   
+            }
+        }else{
+            if(isset($keys_arr['atlt_api-key'])){
+                $key=$keys_arr['atlt_api-key'];   
+            }
+       
+        }
+        return $key;
     }
     // validate key
     public static function validKey($key){
