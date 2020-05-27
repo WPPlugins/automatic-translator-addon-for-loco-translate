@@ -30,6 +30,7 @@ if( !class_exists( 'Settings_Panel' ) ){
             $this->settings_api->set_sections( $this->get_settings_sections() );            
             $this->settings_api->set_fields( $this->get_settings_fields() );            
             $this->settings_api->admin_init();
+          
         }
 
         /*
@@ -40,7 +41,6 @@ if( !class_exists( 'Settings_Panel' ) ){
         public function get_settings_sections()
         {
                 $sections = array(
-
                     array(
                         'id' => $this->PREFIX.'register',
                         'title' => __('Loco Automatic Translate Addon Settings', 'cmb2'),
@@ -66,7 +66,7 @@ if( !class_exists( 'Settings_Panel' ) ){
             <tr>
                 <td><strong>Used Characters</strong></td>
                 <td>'.number_format($total_translation).'<br/><span>(Used This Month)</span></td>
-                <td rowspan="2" style="max-width:200px;">Plugin do not provide any free translation limit. All free characters translation limit provided by translate API providers - Google, Yendex, Microsoft etc.</td>
+                <td rowspan="2" style="max-width:200px;">Plugin do not provide any free translation limit. All free characters translation limit provided by translate API provider - <strong>Google</strong></td>
             </tr>
             <tr> 
                 <td><strong>Available Characters</strong></td>
@@ -78,6 +78,70 @@ if( !class_exists( 'Settings_Panel' ) ){
         }
 
 
+        public function create_microsoft_stats_tbl(){
+            $month = get_option('m_translation_month');
+            $total_translation = get_option('m_month_translated_chars', 0);
+            $a_per_mon=0;
+            $total_aval=0;
+            $a_per_mon=2000000;
+            $total_aval=$a_per_mon-$total_translation;
+            $info_tbl='<table>
+            <tr>
+                <th>Total Characters</th>
+                <th>'.number_format($a_per_mon).' / Month</th>
+                <th>Special Note</th>
+            </tr>
+            <tr>
+                <td><strong>Used Characters</strong></td>
+                <td>'.number_format($total_translation).'<br/><span>(Used This Month)</span></td>
+                <td rowspan="2" style="max-width:200px;">Plugin do not provide any free translation limit. All free characters translation limit provided by translate API provider - <strong>Microsoft</strong></td>
+            </tr>
+            <tr> 
+                <td><strong>Available Characters</strong></td>
+                <td>'.number_format($total_aval).'<br/><span>(Available This Month)</span></td>
+                </tr>
+            </table>
+            *Check your correct translation limit usage inside API dashboard if you are using same API key on multiple sites.';
+            return $info_tbl;
+        }
+
+        public function APIIntegrationTesting($name){
+            $output='';
+            $desc='';
+            $sourceLang='en';
+            $targetLang='fr';
+            $rawString='Hello World';
+           $ajax_url= admin_url( 'admin-ajax.php' );
+           $nonce= wp_create_nonce('atlt_nonce');
+            if($name=="microsoft"){
+             $apiKey= Helpers::getAPIkey("microsoft");
+             $lbl='Microsoft Translation';
+             $desc='<a target="_blank" href="https://locotranslate.com/how-to-generate-microsoft-translator-api-key/">Check Microsoft Translator API key generation guide.</a>';
+            }else if($name=="google"){
+             $apiKey= Helpers::getAPIkey("google");
+             $lbl='Google Translation';
+             $desc= '<a target="_blank" href="https://locotranslate.com/howto-generate-google-translate-api-key/">Check Google Translator API key generation guide.</a>';
+            }else{
+             $apiKey= Helpers::getAPIkey("yandex");
+             $lbl='Yandex Translation';
+             $desc='<a target="_blank" href="https://tech.yandex.com/translate/">Click here to get Yandex Translator free API key.</a>';
+            }
+            if($apiKey){
+           $output .='<div><a class="atlt_test_api button button-primary button-small"
+            data-source="'.$sourceLang.'"
+            data-nonce="'.$nonce.'"
+            data-target="'.$targetLang.'"
+            data-text="'.$rawString.'"
+            data-apikey="'.$apiKey.'"
+            data-api-provider="'.$name.'"
+            data-ajaxurl="'.$ajax_url.'"
+            href="#"><span class="dashicons dashicons-translation"></span> Test '.$lbl.' API  </a>   <img style="display:none;width:24px;height:24px;" class="atlt-preloader" src="'.ATLT_URL.'/assets/images/preloader.gif"></div>';
+            }else{
+                $output.=$desc;
+            }
+            
+            return $output;
+        }
         /*
         |--------------------------------------------------------------------
         |   return all settings fields to be initialized in settings page
@@ -85,7 +149,6 @@ if( !class_exists( 'Settings_Panel' ) ){
         */
         public function get_settings_fields()
         {
-
             $month = get_option('atlt_translation_month');
             $today = ('atlt_translation_day');
             $total_translation = get_option('atlt_month_translated_chars', 0);
@@ -149,9 +212,17 @@ if( !class_exists( 'Settings_Panel' ) ){
             $pro_per_mon=10000000;
             $pro_info='<table>
                 <tr>
-                    <th><a href="https://locotranslate.com/addon/loco-automatic-translate-premium-license-key/#pricing" target="_blank">Buy Pro License Key</a></th>
-                    <th>'.number_format($pro_per_day).' / Day</th>
-                    <th>'.number_format($pro_per_mon).' / Month</th>
+                    <th>Yandex Translate API<br/>(Free Char Limit)</th>
+                    <td style="min-width:200px;">'.number_format($pro_per_day).' / Day<br/>'.number_format($pro_per_mon).' / Month</td>
+                    <td rowspan="3" style="max-width:200px;"><p>Free characters translation limit only provided by Translate API providers, e.g. - Google, Microsoft, Yandex etc.<br/>Plugin do not provide any free characters limit for automatic translations.</p></td>
+                </tr>
+                <tr>
+                    <th>Google Translate API<br/>(Free Char Limit)</th>
+                    <td style="min-width:200px;">'.number_format(500000).' / Month</td>
+                </tr>
+                <tr>
+                    <th>Microsoft Translator API<br/>(Free Char Limit)</th>
+                    <td style="min-width:200px;">'.number_format(2000000).' / Month</td>
                 </tr>
                 </table>';
           
@@ -159,13 +230,53 @@ if( !class_exists( 'Settings_Panel' ) ){
                 'name'  => $this->PREFIX.'api-key',
                 'id'    => $this->PREFIX.'api-key',
                 'class' => $this->PREFIX.'settings-field',
-                'label'  => 'Enter Yendex Translate<br/>API Key:',
-                'desc'  => '<a target="_blank" href="https://tech.yandex.com/translate/">Click here to get free Yendex API key.</a><br/>',
+                'label'  => 'Enter Yandex Translate<br/>API Key:',
+                'desc'  =>$this->APIIntegrationTesting("yandex"),
                 'type'  => 'text',
-                'placeholder'=>__('Yendex API Key','cmb2'),
+                'placeholder'=>__('Yandex API Key','cmb2'),
                 'default' => ''
             );
-       if(Helpers::userType()=="pro") {
+       if(Helpers::userType()=="pro" && Helpers::proInstalled()==false) {
+        $key=Helpers::getLicenseKey();
+        $url =esc_url( add_query_arg( 'license-key',$key , 'https://locotranslate.com/data/download-plugin.php' ) );
+
+        $settingArr[]=array(
+            'name'  => $this->PREFIX.'install-pro',
+            'id'    => $this->PREFIX.'install-pro',
+            'class' => $this->PREFIX.'settings-field',
+            'label'  => 'Please Activate Or Download and Install PRO version',
+            'desc'  =>'<a href="'.$url.'" target="_blank">Loco Automatic Translate Addon Pro</a>',
+            'type'  => 'html',
+         
+            'default' => ''
+        );
+       }else if(Helpers::proInstalled()==true && Helpers::getLicenseKey()==false) {
+        $settings_page_link=esc_url( get_admin_url(null, 'admin.php?page=loco-atlt-register') );
+        $notice=__('Please add <strong>Loco Automatic Translate Addon Pro license key</strong> in the settings panel.', 'loco-translate-addon');
+        $settingArr[]=
+        array(
+            'name'  => $this->PREFIX.'google-api-key-demo-2',
+            'id'    => $this->PREFIX.'google-api-key-demo-2',
+            'class' => $this->PREFIX.'settings-field',
+            'label' => 'Enter Google Translate<br>API Key:',
+            'desc'  =>'<div class=""><p>'.$notice.'</p>
+            <p><a class="button button-secondary" href="'.$settings_page_link.'">'.__('Add License Key & Activate Premium Features').'</a>
+        </p></div>',
+            'type'  => 'html'
+        );
+        $settingArr[]=
+        array(
+            'name'  => $this->PREFIX.'microsoft-api-key-demo-2',
+            'id'    => $this->PREFIX.'microsoft-api-key-demo-2',
+            'class' => $this->PREFIX.'settings-field',
+            'label' => 'Enter Microsoft Translator<br>API Key:',
+            'desc'  =>'<div class=""><p>'.$notice.'</p>
+            <p><a class="button button-secondary" href="'.$settings_page_link.'">'.__('Add License Key & Activate Premium Features').'</a>
+        </p></div>',
+            'type'  => 'html'
+        );
+        
+       }else if(Helpers::userType()=="pro") {
         $key=Helpers::getLicenseKey();
         if(Helpers::validKey( $key)){
             $settingArr[]=array(
@@ -173,9 +284,19 @@ if( !class_exists( 'Settings_Panel' ) ){
                 'id'    => $this->PREFIX.'google-api-key',
                 'class' => $this->PREFIX.'settings-field',
                 'label'  => 'Enter Google Translate<br>API Key:',
-                'desc'  => '<a href="https://locotranslate.com/howto-generate-google-translate-api-key/">Please check API key generation guide</a>',
+                'desc'  =>$this->APIIntegrationTesting("google"),
                 'type'  => 'text',
                 'placeholder'=>__('Google Translate API Key','cmb2'),
+                'default' => ''
+            );
+            $settingArr[]=array(
+                'name'  => $this->PREFIX.'microsoft-api-key',
+                'id'    => $this->PREFIX.'microsoft-api-key',
+                'class' => $this->PREFIX.'settings-field',
+                'label'  => 'Enter Microsoft Translator<br>Subscription Key:',
+                'desc'  => $this->APIIntegrationTesting("microsoft"),
+                'type'  => 'text',
+                'placeholder'=>__('Microsoft Translator Subscription Key','cmb2'),
                 'default' => ''
             );
         }
@@ -189,13 +310,22 @@ if( !class_exists( 'Settings_Panel' ) ){
                     'desc'  =>'<a href="https://locotranslate.com/addon/loco-automatic-translate-premium-license-key/#pricing" target="_blank"><img  style="width:auto" src="'.ATLT_URL.'/assets/images/google-api.png" alt="Add Google Translate API Key"></a>',
                     'type'  => 'html'
                 );
+                $settingArr[]=
+                array(
+                    'name'  => $this->PREFIX.'microsoft-api-key-demo',
+                    'id'    => $this->PREFIX.'microsoft-api-key-demo',
+                    'class' => $this->PREFIX.'settings-field',
+                    'label' => 'Enter Microsoft Translator<br>API Key:',
+                    'desc'  =>'<a href="https://locotranslate.com/addon/loco-automatic-translate-premium-license-key/#pricing" target="_blank"><img  style="width:auto" src="'.ATLT_URL.'/assets/images/microsoft-api.png" alt="Add Microsoft Translator API Key"></a>',
+                    'type'  => 'html'
+                );
         }
             $settingArr[]= array(
                 'name'  => $this->PREFIX.'index-per-request',
                 'id'    => $this->PREFIX.'index-per-request',
                 'class' => $this->PREFIX.'settings-field',
                 'label'  => 'Index Per Request:',
-                'desc'  => 'Number of strings index to send to Yendex in every request. Decrease it if you have long strings inside your loco translate table fields.'.$this->welcome_tab(),
+                'desc'  => 'Number of strings index to send to Translate API in every request.<br/>Decrease it if you have long strings inside your loco translate table fields.'.$this->welcome_tab(),
                 'type'  => 'number',
                 'placeholder'=>__('50','cmb2'),
                 'default' => '50'
@@ -205,12 +335,22 @@ if( !class_exists( 'Settings_Panel' ) ){
            // if(Helpers::userType()=="pro") {
                
            // }
+          
+           $settingArr[]=
+           array(
+               'name'  => $this->PREFIX.'supported-lang-list',
+               'id'    => $this->PREFIX.'supported-lang-list',
+               'class' => $this->PREFIX.'settings-field',
+               'label' => 'Supported Languages List',
+               'desc'  =>'<a target="_blank" href="https://locotranslate.com/supported-languages/">Click here to view All Supported Languages</a>',
+               'type'  => 'html'
+              );
             $settingArr[]=
             array(
                 'name'  => $this->PREFIX.'traslation-limit',
                 'id'    => $this->PREFIX.'traslation-limit',
                 'class' => $this->PREFIX.'settings-field',
-                'label' => 'Yendex Translate<br>Free Translation Limit:',
+                'label' => 'Yandex Translate<br>Free Translation Limit:',
                 'desc'  => $info_tbl,
                 'type'  => 'html'
             );
@@ -219,12 +359,14 @@ if( !class_exists( 'Settings_Panel' ) ){
                     'name'  => $this->PREFIX.'upgrade-to-pro',
                     'id'    => $this->PREFIX.'upgrade-to-pro',
                     'class' => $this->PREFIX.'settings-field',
-                    'label' => 'Increase Translation Limit:',
+                    'label' => 'Increase Translation Limit<br/>Using Pro License:',
                     'desc'  => $pro_info,       
                     'type'  => 'html'
                 );
             }else{
                
+                if(Helpers::proInstalled()==true) {
+                  
                 $settingArr[]= array(
                 'name'  => $this->PREFIX.'google-traslation-limit',
                 'id'    => $this->PREFIX.'google-traslation-limit',
@@ -232,7 +374,16 @@ if( !class_exists( 'Settings_Panel' ) ){
                 'label' => 'Google Translate<br>Free Translation Limit:',
                 'desc'  =>$this->create_google_stats_tbl(),
                 'type'  => 'html'
-            ); 
+                 ); 
+                 $settingArr[]= array(
+                    'name'  => $this->PREFIX.'microsoft-traslation-limit',
+                    'id'    => $this->PREFIX.'microsoft-traslation-limit',
+                    'class' => $this->PREFIX.'settings-field',
+                    'label' => 'Microsoft Translator<br>Free Translation Limit:',
+                    'desc'  =>$this->create_microsoft_stats_tbl(),
+                    'type'  => 'html'
+                     ); 
+                 }
             }
             $settingArr[]= array(
                 'name'  => $this->PREFIX.'license-status',
@@ -242,13 +393,7 @@ if( !class_exists( 'Settings_Panel' ) ){
                 'desc'  => $LS_html,
                 'type'  => 'html'
             );
-            $settingArr[]= array(
-                'name'  => $this->PREFIX.'rating',
-                'id'    => $this->PREFIX.'rating',
-                'label' => 'Share Your Review:',
-                'desc'  => $this->rate_now(),
-                'type'  => 'html'
-            );
+            
             $settingArr[]=  array(
                 'name'  => $this->PREFIX.'screenshort',
                 'id'    => $this->PREFIX.'screenshort',
@@ -264,7 +409,7 @@ if( !class_exists( 'Settings_Panel' ) ){
 
         public function welcome_tab(){
             //$this->ce_get_option($this->PREFIX.'-api-key');
-            return get_submit_button('Save');
+            return get_submit_button('Save Settings');
 
         }
 
@@ -281,7 +426,7 @@ if( !class_exists( 'Settings_Panel' ) ){
         public function screenshort(){
             
             $src = ATLT_URL .'assets/images/screenshot-1.gif';
-            $html = '<img src="'.$src.'" width="100%">';
+            $html = '<img src="'.$src.'" style="width:auto;max-width:100%;">';
 
             return $html;
         }
@@ -336,21 +481,14 @@ if( !class_exists( 'Settings_Panel' ) ){
             // Show API message only in translation editor page
             if( isset($_REQUEST['action']) && $_REQUEST['action'] == 'file-edit' ){
                 $plugin_info = get_plugin_data( ATLT_FILE , true, true );
-
                 $message = sprintf('You must provide an %s to use the functionality of <strong>%s</strong>','<a href="'.admin_url('admin.php?page=loco-atlt').'">API key</a>',$plugin_info['Name']);
-
-                $translation = __($message,'atlt');
-
+                $translation = __($message,'loco-translate-addon');
                 $HTML = '<div class="notice notice-warning inline is-dismissible"><p>'.$translation.'</p></div>';
                 echo $HTML;
             }else if( isset( $_REQUEST['page'] ) && $_REQUEST['page'] == 'loco-atlt' ){
-                
                 $message = sprintf('Get a free API KEY from %s and save it below to enable the Auto Translation feature.','<a href="https://tech.yandex.com/translate/" target="_blank">Yandex.com</a>');
-                
-                $translation = __($message,'atlt');
-
+                $translation = __($message,'loco-translate-addon');
                 $HTML = '<div class="notice notice-warning inline is-dismissible"><p>'.$translation.'</p></div>';
-
                 echo $HTML;
             }
         }

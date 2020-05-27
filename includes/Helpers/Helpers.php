@@ -3,17 +3,15 @@ namespace LocoAutoTranslateAddon\Helpers;
 /**
  * @package Loco Automatic Translate Addon
  */
-
 class Helpers{
-
-    /*
+  /*
    |----------------------------------------------------------------------------|
    |         Delete or update per day translated charachter stats               |
    | @param $value int current translated character to update in database       |
    |----------------------------------------------------------------------------|
     */
     // count today translated strings
-    public static function todayTranslated($value = 0)
+    public static function ytodayTranslated($value = 0)
     {
         $now_translated = $value;
          if (false===($today= get_transient('atlt_translation_day'))) {
@@ -28,8 +26,16 @@ class Helpers{
         }
         return $today_total_translated;
     }
+
+    public static function proInstalled(){
+        if (is_plugin_active('loco-automatic-translate-addon-pro/loco-automatic-translate-addon-pro.php')) {
+            return true;
+        }else{
+            return false;
+        }
+    }
     // count monthly translated strings
-    public static function monthlyTranslated($value = 0){
+    public static function ymonthlyTranslated($value = 0){
             $now_translated=$value;
             if (false===($month= get_transient('atlt_translation_month'))) {
                 delete_option('atlt_month_translated_chars');
@@ -43,37 +49,7 @@ class Helpers{
             }
             return $month_total_translated;
     }
-    /* google chars stats*/
-    public static function gTodayTranslated($value = 0)
-    {
-        $now_translated = $value;
-         if (false===($today= get_transient('g_translation_day'))) {
-            delete_option('g_perday_translated_chars');
-            update_option('g_perday_translated_chars', $now_translated);
-            set_transient('g_translation_day', 'true', DAY_IN_SECONDS);
-            $today_total_translated=$now_translated;
-        } else {
-            $already_translated = intval(get_option('g_perday_translated_chars'));
-            $today_total_translated = $already_translated+$now_translated;
-            update_option('g_perday_translated_chars', $today_total_translated);
-        }
-        return $today_total_translated;
-    }
-    // count monthly translated strings
-    public static function gMonthlyTranslated($value = 0){
-            $now_translated=$value;
-            if (false===($month= get_transient('g_translation_month'))) {
-                delete_option('g_month_translated_chars');
-                update_option('g_month_translated_chars',$now_translated);
-                set_transient('g_translation_month', 'true', MONTH_IN_SECONDS);
-                $month_total_translated=$now_translated;
-            } else {
-                $already_translated = intval(get_option('g_month_translated_chars'));
-                $month_total_translated= $already_translated+$now_translated;
-                update_option('g_month_translated_chars', $month_total_translated);
-            }
-            return $month_total_translated;
-    }
+
     // check timing
     public static function checkPeriod(){
         $today=get_transient('atlt_translation_day');
@@ -100,7 +76,6 @@ class Helpers{
             }else{
                 $allowed='yes';
             }
-     
         }else{
             $today_chars=(int)get_option('atlt_perday_translated_chars');
             $info['today']= $today_chars;
@@ -112,7 +87,6 @@ class Helpers{
                $allowed='yes';
             }
         }
-      
        $info['allowed']= $allowed;
         return $info;
     }
@@ -124,7 +98,6 @@ class Helpers{
         }else if(get_option('atlt-type')=='pro'){
             return $type='pro';
         }  
-       
     }
 
     public static function getAvailableChars($source)
@@ -134,6 +107,10 @@ class Helpers{
             $a_per_day=1000000;
             $today_total_translated = get_option('atlt_perday_translated_chars', 0);
             $availableChars=$a_per_day-$today_total_translated; 
+        }else if($source=="microsoft"){
+            $a_per_mon=2000000;
+            $total_translation = get_option('m_month_translated_chars', 0);
+            $availableChars=$a_per_mon-$total_translation;
         }else{
             $a_per_mon=500000;
             $total_translation = get_option('g_month_translated_chars', 0);
@@ -141,7 +118,6 @@ class Helpers{
         }
         return $availableChars;
     }
-
     public static function getAPIkey($source){
         $key='';
         $keys_arr= get_option('atlt_register');
@@ -149,14 +125,18 @@ class Helpers{
             if(isset($keys_arr['atlt_google-api-key'])){
                 $key=$keys_arr['atlt_google-api-key'];   
             }
+        }else if($source=="microsoft"){
+            if(isset($keys_arr['atlt_microsoft-api-key'])){
+                $key=$keys_arr['atlt_microsoft-api-key'];   
+            }
         }else{
             if(isset($keys_arr['atlt_api-key'])){
                 $key=$keys_arr['atlt_api-key'];   
             }
-       
         }
         return $key;
     }
+
     // validate key
     public static function validKey($key){
     if (preg_match("/^([A-Z0-9]{8})-([A-Z0-9]{8})-([A-Z0-9]{8})-([A-Z0-9]{8})$/",$key)){
@@ -186,7 +166,6 @@ class Helpers{
         elseif ($n > 1000000000) return round(($n/1000000000), 2).' billion';
         elseif ($n > 1000000) return round(($n/1000000), 2).' million';
         elseif ($n > 1000) return round(($n/1000), 2).' thousand';
-
         return number_format($n);
     }
 
@@ -215,5 +194,17 @@ class Helpers{
         }
     }
 
+       public static function yandexSLangList($langCode,$list=false){
+           $json_lang_list='{"af":"Afrikaans","am":"Amharic","ar":"Arabic","az":"Azerbaijani","ba":"Bashkir","be":"Belarusian","bg":"Bulgarian","bn":"Bengali","bs":"Bosnian","ca":"Catalan","ceb":"Cebuano","cs":"Czech","cy":"Welsh","da":"Danish","de":"German","el":"Greek","en":"English","eo":"Esperanto","es":"Spanish","et":"Estonian","eu":"Basque","fa":"Persian","fi":"Finnish","fr":"French","ga":"Irish","gd":"Scottish Gaelic","gl":"Galician","gu":"Gujarati","he":"Hebrew","hi":"Hindi","hr":"Croatian","ht":"Haitian","hu":"Hungarian","hy":"Armenian","id":"Indonesian","is":"Icelandic","it":"Italian","ja":"Japanese","jv":"Javanese","ka":"Georgian","kk":"Kazakh","km":"Khmer","kn":"Kannada","ko":"Korean","ky":"Kyrgyz","la":"Latin","lb":"Luxembourgish","lo":"Lao","lt":"Lithuanian","lv":"Latvian","mg":"Malagasy","mhr":"Mari","mi":"Maori","mk":"Macedonian","ml":"Malayalam","mn":"Mongolian","mr":"Marathi","mrj":"Hill Mari","ms":"Malay","mt":"Maltese","my":"Burmese","ne":"Nepali","nl":"Dutch","no":"Norwegian","pa":"Punjabi","pap":"Papiamento","pl":"Polish","pt":"Portuguese","ro":"Romanian","ru":"Russian","si":"Sinhalese","sk":"Slovak","sl":"Slovenian","sq":"Albanian","sr":"Serbian","su":"Sundanese","sv":"Swedish","sw":"Swahili","ta":"Tamil","te":"Telugu","tg":"Tajik","th":"Thai","tl":"Tagalog","tr":"Turkish","tt":"Tatar","udm":"Udmurt","uk":"Ukrainian","ur":"Urdu","uz":"Uzbek","vi":"Vietnamese","xh":"Xhosa","yi":"Yiddish","zh":"Chinese"}';
+           $langArr=json_decode($json_lang_list,true);
+           if($list){
+               return $langArr;
+           }
 
+           if(isset($langArr[$langCode])){
+               return true;
+           }else{
+               return false;
+           }
+       }
 }

@@ -156,12 +156,12 @@ require_once "LocoAutomaticTranslateAddonProBase.php";
                 <th>Premium License</th>
                 </tr>
                 <tr>
-                <td>Yendex Translate API</td>
+                <td>Yandex Translate API</td>
                 <td>Available</td>
                 <td>Available</td>
                 </tr>
                 <tr>
-                <td>Yendex API - free translation limit</td>
+                <td>Yandex API - free translation limit</td>
                 <td>300,000 char / day<br/>1,000,000 char / month</td>
                 <td>1,000,000 char / day<br/>10,000,000 char / month</td>
                 </tr>
@@ -175,9 +175,9 @@ require_once "LocoAutomaticTranslateAddonProBase.php";
                 <td>Not Available</td>
                 <td>500,000 char / month</td>
                 </tr>
-                <td>Microsoft Translate API</td>
+                <td>Microsoft Translator API</td>
                 <td>Not Available</td>
-                <td>Coming Soon...</td>
+                <td>Available</td>
                 </tr>
                 <tr>
                 <td>Microsoft API - free translation limit</td>
@@ -187,7 +187,7 @@ require_once "LocoAutomaticTranslateAddonProBase.php";
                 <tr>
                 <td>HTML Translation Support</td>
                 <td>Not Available</td>
-                <td>Available for Yendex API</td>
+                <td>Available for Yandex API</td>
                 </tr>
                 <tr>
                 <td>Reset Translations</td>
@@ -195,12 +195,13 @@ require_once "LocoAutomaticTranslateAddonProBase.php";
                 <td>Available</td>
                 </tr>
                 <td>Support</td>
-                <td>Quick Support Via Email<br/><strong>contact@coolplugins.net</strong></td>
-                <td>WordPress Free Forum Support!<br/><strong>(Support Time: 7 – 10 days)</strong></td>
+               <td>WordPress Free Forum Support!<br/><strong>(Support Time: 7 – 10 days)</strong></td>
+               <td>Quick Support Via Email<br/><strong>contact@coolplugins.net</strong></td>
                 </tr>
                 </table>
+                <p>Free characters translation limit only provided by Translate API providers, e.g. - Google, Microsoft, Yandex etc.<br/>Plugin don't provide any free characters limit for automatic translations.</p>
                 <br/>
-                <h3><a href='https://locotranslate.com/addon/loco-automatic-translate-premium-license-key/#pricing' target='_blank'>Buy Premium License Key - <strong>($12 - $89)</strong></a></h3>
+                <h3><a href='https://locotranslate.com/addon/loco-automatic-translate-premium-license-key/#pricing' target='_blank'>Buy Premium License Key - <strong>($18 - $88)</strong></a></h3>
                 <br/>
     		    <div class="el-license-field">
     			    <label for="el_license_key"><?php _e("Enter License code",$this->slug);?></label>

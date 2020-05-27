@@ -29,7 +29,7 @@ if (!class_exists('ALTLReviewNotice')) {
     }
     // ajax callback for review notice
     public function atlt_dismiss_review_notice(){
-        $rs=update_option( 'atlt-ratingDiv','yes' );
+        $rs=update_option( 'atlt-already-rated','yes' );
         echo  json_encode( array("success"=>"true") );
         exit;
     }
@@ -41,7 +41,7 @@ if (!class_exists('ALTLReviewNotice')) {
          }
          // get installation dates and rated settings
          $installation_date = get_option( 'atlt-installDate' );
-         $alreadyRated =get_option( 'atlt-ratingDiv' )!=false?get_option( 'atlt-ratingDiv'):"no";
+         $alreadyRated =get_option( 'atlt-already-rated' )!=false?get_option( 'atlt-already-rated'):"no";
          // check user already rated 
         if( $alreadyRated=="yes") {
              return;
@@ -77,7 +77,7 @@ if (!class_exists('ALTLReviewNotice')) {
         $message="Thanks for using <b>$p_name</b> - WordPress plugin. We hope it has saved your valuable time and efforts! <br/>Please give us a quick rating, it works as a boost for us to keep working on more <a href='https://coolplugins.net' target='_blank'><strong>Cool Plugins</strong></a>!<br/>";
       
         $html='<div data-ajax-url="%8$s"  data-ajax-callback="%9$s" class="cool-feedback-notice-wrapper %1$s">
-        <div class="logo_container"><a href="%5$s"><img src="%2$s" alt="%3$s"></a></div>
+        <div class="logo_container"><a href="%5$s"><img src="%2$s" alt="%3$s" style="max-width:80px;"></a></div>
         <div class="message_container">%4$s
         <div class="callto_action">
         <ul>

@@ -523,7 +523,7 @@ class Settings_API {
         ?>
         <div class="metabox-holder">
             <?php foreach ( $this->settings_sections as $form ) { ?>
-                <div id="<?php echo $form['id']; ?>" class="group" style="display: none;">
+                <div  style="width:80%;float:left;" id="<?php echo $form['id']; ?>" class="group" style="display: none;">
                     <form method="post" action="options.php">
                         <?php
                         do_action( 'wsa_form_top_' . $form['id'], $form );
@@ -540,6 +540,65 @@ class Settings_API {
                 </div>
             <?php } ?>
         </div>
+        <div style="max-width:320px;float:right;" class="loco-settings-custom-sidebar">
+       
+        <?php
+            $license_key=get_option("LocoAutomaticTranslateAddonPro_lic_Key","");
+            $is_pro_active=is_plugin_active('loco-automatic-translate-addon-pro/loco-automatic-translate-addon-pro.php');
+            $license_type=get_option('atlt-type');
+            $download_url =esc_url( add_query_arg( 'license-key',$license_key , 'https://locotranslate.com/data/download-plugin.php' ) );
+
+            if($license_type=='pro' && $license_key!= '' && $is_pro_active) {
+                ?>
+                <h2>Welcome! Loco Automatic Translate Addon</h2>
+                <p>Dear Premium User,<br/><br/>We know that machine translation is not perfect as compare to human translation but you can save a lot of your valuable time using automated translations. If you face any issue while using this plugin, you can contact our premium support staff below.</p>
+                <p><a href="mailto:contact@coolplugins.net" class="button button-secondary">Contact@CoolPlugins.net</a></p>
+                <p>We hope our plugin helped you a little by automating your plugins and themes strings translation process. If you like it, please share some feedback for our team below.</p>
+                <p><a href="https://wordpress.org/support/plugin/automatic-translator-addon-for-loco-translate/reviews/#new-post" class="button button-primary">Submit Review! ★★★★★</a></p>
+                <h2>Important Notice & Links</h2>
+                <p>Plugin do not provide any free translation limit, it only provides setting panel to use third party translate APIs. All free characters translation limit provided by third party translate API providers - <strong>Google, Microsoft, Yandex etc.</strong> You can grab translate API keys from these providers by following below instructions.</p>
+                <p><a style="font-size:12px" href="https://locotranslate.com/howto-generate-google-translate-api-key/" target="_blank" class="button button-secondary">Generate Google Translate API Key</a></p>
+                <p><a style="font-size:12px" href="https://locotranslate.com/how-to-generate-microsoft-translator-api-key/" target="_blank" class="button button-secondary">Generate Microsoft Translate API Key</a></p>
+                <p><a style="font-size:12px" href="https://tech.yandex.com/translate/" target="_blank" class="button button-secondary">Generate Yandex Translate API Key</a></p>
+            <?php
+            }
+            else if($is_pro_active && $license_key== ''){
+                ?>
+                <h2>Enter License Key</h2>
+                <p>Dear User,<br/><br/>You have installed and activated <strong>Loco Automatic Translate Addon Pro</strong> plugin but didn't enter pro license key. Please add pro license key to enjoy all premium features.</p>
+                <p><a href="?page=loco-atlt-register" class="button button-primary">Enter License Key</a></p>
+            <?php
+            }
+            else if($is_pro_active==false && $license_key!= ''){
+                ?>
+                <h2>Install Loco Automatic Translate Addon Pro</h2>
+                <p>Dear User,<br/><br/>You have activated pro license but didn't install <strong>Loco Automatic Translate Addon Pro</strong> plugin files. Please install and activate Loco Automatic Translate Addon Pro to enjoy all premium features.</p>
+                <p><a href="<?php echo $download_url ?>" target="_blank" class="button button-primary">Download Pro Plugin</a></p>
+                <p>or visit<br/><a href="https://locotranslate.com/my-account/downloads/" target="_blank">https://locotranslate.com/my-account/downloads/</a></p>
+            <?php
+            }
+            else {
+                ?>
+                <h2>Welcome! Loco Automatic Translate Addon</h2>
+                <p>Dear User,<br/><br/>You are currently using Loco Automatic Translate Addon free license. If you face any issue, please submit a support ticket below.</p>
+                <p><a href="https://wordpress.org/support/plugin/automatic-translator-addon-for-loco-translate/" target="_blank" class="button button-secondary">Submit Support Ticket</a><br/>(Response time - 4 to 7 days for free users)</p>
+                <h2>Upgrade Pro! Use Awesome Features</h2>
+                <ul>
+                    <li>Google Translate API.</li>
+                    <li>Microsoft Translate API.</li>
+                    <li>Google & Microsoft automated translations are 70% better than Yandex.</li>
+                    <li>Google Translate provides 500,000 Char / Month free for automated translations while Microsoft Translate provides free 2,000,000 Char / Month</li>
+                    <li>Reset translations with one click.</li>
+                    <li>HTML translations support via Yandex API.</li>
+                    <li>Regular updates with new features</li>
+                    <li>Premium support via email.</li>
+                </ul>
+                <p><a href="https://locotranslate.com/addon/loco-automatic-translate-premium-license-key/" target="_blank" class="button button-primary">Buy Pro ($18 - $88)</a></p>
+            <?php
+            }
+            ?>
+        </div>
+
         <?php
         $this->script();
     }
