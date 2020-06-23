@@ -30,3 +30,7 @@ tr.atlt_settings-field table tr td span {
 .wp-submenu a[href*="loco-atlt"]:hover {
    background: #393e45 !Important;
 }
+
+tr.atlt_settings-field td input[type=text] {
+   width: 78%!important;
+}

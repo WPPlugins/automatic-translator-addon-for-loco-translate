@@ -141,7 +141,7 @@ require_once "LocoAutomaticTranslateAddonProBase.php";
                     <?php
                 }
                 ?>
-    		    <p><?php _e("Enter your license key below to <strong>increase auto translation limit</strong> and get premium support & features.",$this->slug);?></p>
+    		    <p><?php _e("Enter your license key below to use more translate API providers and get premium support & features.",$this->slug);?></p>
                 <style>
                 table.loco-addon-license tr th, table.loco-addon-license tr td {
                     border: 1px solid #bbb;
@@ -156,17 +156,17 @@ require_once "LocoAutomaticTranslateAddonProBase.php";
                 <th>Premium License</th>
                 </tr>
                 <tr>
-                <td>Yandex Translate API</td>
+                <td><strong>IBM Watson Language Translator API</strong></td>
                 <td>Available</td>
                 <td>Available</td>
                 </tr>
                 <tr>
-                <td>Yandex API - free translation limit</td>
-                <td>300,000 char / day<br/>1,000,000 char / month</td>
-                <td>1,000,000 char / day<br/>10,000,000 char / month</td>
+                <td>IBM API - free translation limit</td>
+                <td>1,000,000 char / month</td>
+                <td>1,000,000 char / month</td>
                 </tr>
                 <tr>
-                <td>Google Translate API</td>
+                <td><strong>Google Translate API Support</strong></td>
                 <td>Not Available</td>
                 <td>Available</td>
                 </tr>
@@ -175,7 +175,7 @@ require_once "LocoAutomaticTranslateAddonProBase.php";
                 <td>Not Available</td>
                 <td>500,000 char / month</td>
                 </tr>
-                <td>Microsoft Translator API</td>
+                <td><strong>Microsoft Translator API Support</strong></td>
                 <td>Not Available</td>
                 <td>Available</td>
                 </tr>
@@ -185,21 +185,21 @@ require_once "LocoAutomaticTranslateAddonProBase.php";
                 <td>2,000,000 char / month</td>
                 </tr>
                 <tr>
-                <td>HTML Translation Support</td>
-                <td>Not Available</td>
-                <td>Available for Yandex API</td>
-                </tr>
-                <tr>
-                <td>Reset Translations</td>
+                <td><strong>Reset Translations</strong></td>
                 <td>Not Available</td>
                 <td>Available</td>
                 </tr>
-                <td>Support</td>
+                <tr>
+                <td>HTML Translation Support</td>
+                <td>Not Available</td>
+                <td>Not Available Now<br/>(Yandex API v1 deprecated)</td>
+                </tr>
+                <td><strong>Support</strong></td>
                <td>WordPress Free Forum Support!<br/><strong>(Support Time: 7 – 10 days)</strong></td>
                <td>Quick Support Via Email<br/><strong>contact@coolplugins.net</strong></td>
                 </tr>
                 </table>
-                <p>Free characters translation limit only provided by Translate API providers, e.g. - Google, Microsoft, Yandex etc.<br/>Plugin don't provide any free characters limit for automatic translations.</p>
+                <p style="color:#e00b0b;">*Free characters translation limit only provided by Translate API providers, e.g. - Google, Microsoft, IBM etc.<br/>Plugin don't provide any free characters limit for automatic translations.<br/><br/>If any translation API provider stop providing free translations or translation API anytime in future.<br/>In that case plugin will not support that translation API provider.</p>
                 <br/>
                 <h3><a href='https://locotranslate.com/addon/loco-automatic-translate-premium-license-key/#pricing' target='_blank'>Buy Premium License Key - <strong>($18 - $88)</strong></a></h3>
                 <br/>

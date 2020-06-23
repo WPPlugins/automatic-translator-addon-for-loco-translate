@@ -2,7 +2,6 @@ jQuery(document).ready(function ($) {
 	$('.atlt_test_api').on('click', function (event) {
 		event.preventDefault();
 		var $this = $(this);
-		var endpoint=info["info"]["endpoint"];
 		$this.parent().find(".atlt-preloader").show();
 		var ajaxURL=$this.data('ajaxurl');
 		var source=$this.data('source');
@@ -10,8 +9,14 @@ jQuery(document).ready(function ($) {
 		var text=$this.data('text');
 		var apikey=$this.data('apikey');
 		var apiprovider=$this.data('api-provider');
+		if(apiprovider=="google" || apiprovider=="microsoft"){
+			var endpoint='pro_test_api_provider';
+		}else{
+			var endpoint='free_test_api_provider';
+			
+		}
 		var nonce=$this.data('nonce');
-		var defaultString='"Hello World" Translation in French:-';
+		var defaultString='"Hello" Translation in French:-';
 		var data = {
 			'action':endpoint,
 			'nonce':nonce,

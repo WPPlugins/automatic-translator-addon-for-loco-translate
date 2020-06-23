@@ -612,9 +612,9 @@ $(document).ready(function(){
          $('#atlt-dialog').dialog({width:440,height:500});
     });
     // main translate handler
-    
+    $("#typehtmlWrapper").hide();
     $("input[name=api_type]").on( "click",function(){
-        if($(this).val()=="google" || $(this).val()=="microsoft"){
+        if($(this).val()=="google" || $(this).val()=="microsoft" || $(this).val()=="ibm"){
             $("#typehtmlWrapper").hide();
             $("#typeplain").attr("checked","checked");
         }else{
@@ -792,6 +792,8 @@ $(document).ready(function(){
                      }
              }
             sourceApiKey = ATLT["api_key"]["mApiKey"];
+        }else if(apiType=="ibm"){
+            sourceApiKey = ATLT["api_key"]["ibmApiKey"];
         }else{
             sourceApiKey = ATLT["api_key"]["yApiKey"];
         }
@@ -853,7 +855,12 @@ $(document).ready(function(){
             dataObj.thisBtn=thisBtn;
             dataObj.apiType=apiType;
             dataObj.targetLang=targetLang;
-            dataObj.endpoint=ATLT["endpoint"];
+            if(apiType=="google" || apiType=="microsoft"){
+                dataObj.endpoint='pro_autotranslate_handler';
+            }else{
+                dataObj.endpoint='free_autotranslate_handler';
+            }
+         
 
             // save data object globaly for later use
            window.locoEditorStats.dataObj = dataObj;
@@ -875,7 +882,7 @@ $(document).ready(function(){
 jQuery(document).on('atlt_run_translation',function(){
     let textToTranslate = window.locoEditorStats.dataObj.textToTranslateArr
     let totalTranslated = window.locoEditorStats.totalTranslated
-    const apiKey = ATLT["api_key"]["yApiKey"];
+  
     const nonce=ATLT["nonce"];
     const saveBtn=$('[data-loco="save"]');
     const orignalstringArr=window.locoEditorStats.dataObj.orgStrArr;
@@ -905,7 +912,6 @@ jQuery(document).on('atlt_run_translation',function(){
             targetLang:targetLang,
             textToTranslateArr:textToTranslate.slice(0,indexRequest),
             orginalArr:orignalstringArr,
-            apiKey:apiKey,
             thisBtn:window.locoEditorStats.dataObj.thisBtn,
             strType:window.locoEditorStats.dataObj.strType,
             apiType:window.locoEditorStats.dataObj.apiType,
@@ -1147,7 +1153,7 @@ function filterRawObject(rawArray,filterType){
     if((Array.isArray(plainStrings) && plainStrings.length) ||
        (Array.isArray(htmlStrings)&& htmlStrings.length)
     ){
-    const inActiveBtn='<fieldset><button title="Add API key to enable this feature." id="cool-auto-translate-btn" disabled class="button has-icon icon-translate">Auto Translate</button> <a style="font-size:9px;display:block;margin-left:8px;" target="_blank" href="https://tech.yandex.com/translate/">Get Free API Key</a></fieldset>';
+    const inActiveBtn='<fieldset><button title="Add API key to enable this feature." id="cool-auto-translate-btn" disabled class="button has-icon icon-translate">Auto Translate</button> <a style="font-size:9px;display:block;margin-left:8px;" target="_blank" href="https://www.ibm.com/in-en/cloud/watson-language-translator/pricing">Get Free API Key</a></fieldset>';
     const disabledBtn='<fieldset><button title="Buy PRO." id="cool-auto-translate-btn" disabled class="button has-icon icon-translate">Auto Translate</button><div style="max-width:320px; display:inline-block;margin-top: 4px;"><span style="font-size:12px;display:inline-block;margin-left:8px;">You have exceeded free translation limit. In order to extend the limit - <a target="_blank" style="font-size:14px;display:inline-block;margin-left:8px;" target="_blank" href="https://locotranslate.com/addon/loco-automatic-translate-premium-license-key/#pricing">Buy Premium License</a></span></div></fieldset>';
     const apiKey=ATLT["api_key"]["yApiKey"];
     const proActiveBtn='<fieldset><button id="cool-auto-translate-btn" class="button has-icon icon-translate">Auto Translate</button></fieldset>';
@@ -1158,14 +1164,23 @@ function filterRawObject(rawArray,filterType){
     const aTodayChar=1000000;
   
     // not added API key
-    if( ATLT == '' || ATLT["api_key"] == '' || apiKey=='' ){
+    if( ATLT == undefined || ATLT["api_key"] =='' ){
         if( userType=='free'){
             locoActions.append(inActiveBtn);
         return; 
         }else{
             locoActions.append(proActiveBtn);
         }
-    }else if( allowed=="no" && userType=='free'){
+    }else if(
+        ATLT["api_key"]["yApiKey"]=="" && ATLT["api_key"]["ibmApiKey"]==""){
+            if( userType=='free'){
+                locoActions.append(inActiveBtn);
+            return; 
+            }else{
+                locoActions.append(proActiveBtn);
+            }
+    }
+    else if( allowed=="no" && userType=='free'){
         // free not allowed
         locoActions.append(disabledBtn);
         return; 
@@ -1292,14 +1307,17 @@ function createSettingsPopup(){
     let preloaderImg=extradata['preloader_path'];
     const userInfo=ATLT["info"].type;
     const yAC=ATLT["info"].yAvailableChars;
+    const iAC=ATLT["info"].iAvailableChars;
     const licenseKey=ATLT["info"]["licenseKey"];
     const proInstalled=ATLT["info"]["proInstalled"];
     let yfieldStatus="";
+    let ifieldStatus="";
     let gfieldStatus="";
     let mfieldStatus="";
     let hfieldStatus="";
     let htmlSupported="";
     let contCls="";
+    let icontCls="";
     let proLbl="";
     let gContCls='';
     let gHtml='';
@@ -1307,7 +1325,9 @@ function createSettingsPopup(){
     let mHtml='';
     let submitBtn='';
     let yHtml='';
-    let yChecked='checked="true"';
+    let iHtml='';
+    let yChecked='"';
+    let iChecked='checked="true"';
     if(userInfo=="free"){
          let gAC=0;
          gfieldStatus="disabled";
@@ -1360,20 +1380,33 @@ function createSettingsPopup(){
                 mContCls='m-disabled';
                 mHtml='<span class="error" style="color:red;font-size:0.85em;">(Please enter Microsoft Translator API key)</span>';
             }
-
-
-        if(ATLT["api_key"]["yApiKey"]!="")
-            {
-                if(yAC!==undefined){
-                    yHtml='<span class="available-chars" style="font-weight:bold;font-size:0.9em;"> ('+atltFormatNumber(yAC)+' Free Char. Available Today)</span>';
-                   }
-            }else{
-                yfieldStatus="disabled";
-                yContCls='g-disabled';
-                yChecked='';
-                yHtml='<span class="error" style="color:red;font-size:0.85em;">(Please enter Yandex Translate API key)</span>';
-            }
       }    
+    }
+    if(ATLT["api_key"]["yApiKey"]!="")
+    {
+        if(yAC!==undefined){
+            yHtml='<span class="available-chars" style="font-weight:bold;font-size:0.9em;"> ('+atltFormatNumber(yAC)+' Free Char. Available Monthly)</span>';
+           }
+    }else{
+        yfieldStatus="disabled";
+        yContCls='g-disabled';
+        yChecked='';
+        yHtml='<span class="error" style="color:red;font-size:0.85em;">(Please enter Yandex Translate API v1 key)</span>';
+    }
+if(ATLT["api_key"]["ibmApiKey"]=="" ||  ATLT["info"]["ibm_url"]==""){
+    ifieldStatus="disabled";
+    iContCls='g-disabled';
+    iChecked='';
+    iHtml='<span class="error" style="color:red;font-size:0.85em;">(Please enter IBM Translate API key/URL)</span>';
+}else{
+    if(iAC!==undefined){
+        iHtml='<span class="available-chars" style="font-weight:bold;font-size:0.9em;"> ('+atltFormatNumber(iAC)+' Free Char. Available Monthly)</span>';
+       }
+}
+    if(userInfo=="free"){
+        plainStringLbl='Translate Plain Text Strings(No HTML/Special character supported)';
+    }else{
+    plainStringLbl='Translate Plain Text Strings';
     }
 
     if( ATLT["api_key"]["yApiKey"]!="" || ATLT["api_key"]["gApiKey"]!="" || ATLT["api_key"]["mApiKey"]!="" )
@@ -1387,10 +1420,17 @@ function createSettingsPopup(){
     <form id="atlt-settings-form" method="post" action="#">
     <strong class="atlt-heading">Select Translation API</strong>
     <div class="inputGroup">
+    <input class="inputEle" type="radio" id="ibm_api" 
+    ${iChecked}    ${ifieldStatus} name="api_type" value="ibm">
+    <label for="ibm_api">IBM Translate ${iHtml}</label>
+    </div>
+
+    <div class="inputGroup">
     <input class="inputEle" type="radio" id="yandex_api" 
     ${yChecked}    ${yfieldStatus} name="api_type" value="yandex">
     <label for="yandex_api">Yandex Translate ${yHtml}</label>
     </div>
+  
     <div class="inputGroup ${gContCls}">
     <input class="inputEle" type="radio" id="google_api" 
      name="api_type" value="google"  ${gfieldStatus}>
@@ -1407,11 +1447,11 @@ function createSettingsPopup(){
     <strong class="atlt-heading">Select Content Type</strong>
     <div class="inputGroup">
     <input class="inputEle" type="radio" id="typeplain" checked="true" name="translationtype" value="plain">
-    <label for="typeplain">Translate Plain Text Strings</label>
+    <label for="typeplain">${plainStringLbl}</label>
     </div>
     <div id="typehtmlWrapper" class="inputGroup  ${contCls}">
     <input class="inputEle" type="radio" id="typehtml" name="translationtype" value="html" ${hfieldStatus}>
-    <label for="typehtml">Translate HTML Strings (Beta) ${proLbl}
+    <label for="typehtml">Translate HTML Strings (Supported by Yandex API v1) ${proLbl}
     </label>
     </br>
     <small style="display:inline-block;margin-left:24px;margin-top:8px;font-weight:bold;">(<a href="https://locotranslate.com/html-translation-languages-list/" target="_blank">List of languages with HTML support</a>)</small>

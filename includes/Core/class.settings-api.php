@@ -556,10 +556,10 @@ class Settings_API {
                 <p>We hope our plugin helped you a little by automating your plugins and themes strings translation process. If you like it, please share some feedback for our team below.</p>
                 <p><a href="https://wordpress.org/support/plugin/automatic-translator-addon-for-loco-translate/reviews/#new-post" class="button button-primary">Submit Review! ★★★★★</a></p>
                 <h2>Important Notice & Links</h2>
-                <p>Plugin do not provide any free translation limit, it only provides setting panel to use third party translate APIs. All free characters translation limit provided by third party translate API providers - <strong>Google, Microsoft, Yandex etc.</strong> You can grab translate API keys from these providers by following below instructions.</p>
+                <p>Plugin do not provide any free translation limit, it only provides setting panel to use third party translate APIs. All free characters translation limit provided by third party translate API providers - <strong>Google, Microsoft, IBM etc.</strong> You can grab translate API keys from these providers by following below instructions.</p>
                 <p><a style="font-size:12px" href="https://locotranslate.com/howto-generate-google-translate-api-key/" target="_blank" class="button button-secondary">Generate Google Translate API Key</a></p>
                 <p><a style="font-size:12px" href="https://locotranslate.com/how-to-generate-microsoft-translator-api-key/" target="_blank" class="button button-secondary">Generate Microsoft Translate API Key</a></p>
-                <p><a style="font-size:12px" href="https://tech.yandex.com/translate/" target="_blank" class="button button-secondary">Generate Yandex Translate API Key</a></p>
+                <p><a style="font-size:12px" href="https://www.ibm.com/in-en/cloud/watson-language-translator/pricing" target="_blank" class="button button-secondary">Generate IBM Translate API Key</a></p>
             <?php
             }
             else if($is_pro_active && $license_key== ''){
@@ -586,10 +586,9 @@ class Settings_API {
                 <ul>
                     <li>Google Translate API.</li>
                     <li>Microsoft Translate API.</li>
-                    <li>Google & Microsoft automated translations are 70% better than Yandex.</li>
+                    <li>Google & Microsoft automated translations are 70% better than IBM.</li>
                     <li>Google Translate provides 500,000 Char / Month free for automated translations while Microsoft Translate provides free 2,000,000 Char / Month</li>
                     <li>Reset translations with one click.</li>
-                    <li>HTML translations support via Yandex API.</li>
                     <li>Regular updates with new features</li>
                     <li>Premium support via email.</li>
                 </ul>

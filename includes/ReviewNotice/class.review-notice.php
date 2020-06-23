@@ -72,11 +72,11 @@ if (!class_exists('ALTLReviewNotice')) {
         $already_rated_text=esc_html__( 'I already rated it', 'atlt2' );
         $not_like_it_text=esc_html__( 'Not Interested', 'atlt2' );
         $p_link=esc_url('https://wordpress.org/support/plugin/automatic-translator-addon-for-loco-translate/reviews/#new-post');
-        $pro_url=esc_url('https://eventscalendartemplates.com/');
+        //$pro_url=esc_url('https://eventscalendartemplates.com/');
        
         $message="Thanks for using <b>$p_name</b> - WordPress plugin. We hope it has saved your valuable time and efforts! <br/>Please give us a quick rating, it works as a boost for us to keep working on more <a href='https://coolplugins.net' target='_blank'><strong>Cool Plugins</strong></a>!<br/>";
       
-        $html='<div data-ajax-url="%8$s"  data-ajax-callback="%9$s" class="cool-feedback-notice-wrapper %1$s">
+        $html='<div data-ajax-url="%8$s"  data-ajax-callback="%9$s" class="atlt-feedback-notice-wrapper %1$s">
         <div class="logo_container"><a href="%5$s"><img src="%2$s" alt="%3$s" style="max-width:80px;"></a></div>
         <div class="message_container">%4$s
         <div class="callto_action">

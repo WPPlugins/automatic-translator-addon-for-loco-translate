@@ -50,6 +50,40 @@ class Helpers{
             return $month_total_translated;
     }
 
+    
+    /* google chars stats*/
+    public static function iTodayTranslated($value = 0)
+    {
+        $now_translated = $value;
+         if (false===($today= get_transient('i_translation_day'))) {
+            delete_option('i_perday_translated_chars');
+            update_option('i_perday_translated_chars', $now_translated);
+            set_transient('i_translation_day', 'true', DAY_IN_SECONDS);
+            $today_total_translated=$now_translated;
+        } else {
+            $already_translated = intval(get_option('i_perday_translated_chars'));
+            $today_total_translated = $already_translated+$now_translated;
+            update_option('i_perday_translated_chars', $today_total_translated);
+        }
+        return $today_total_translated;
+    }
+    
+    // count monthly translated strings
+    public static function iMonthlyTranslated($value = 0){
+        $now_translated=$value;
+        if (false===($month= get_transient('i_translation_month'))) {
+            delete_option('i_month_translated_chars');
+            update_option('i_month_translated_chars',$now_translated);
+            set_transient('i_translation_month', 'true', MONTH_IN_SECONDS);
+            $month_total_translated=$now_translated;
+        } else {
+            $already_translated = intval(get_option('i_month_translated_chars'));
+            $month_total_translated= $already_translated+$now_translated;
+            update_option('i_month_translated_chars', $month_total_translated);
+        }
+        return $month_total_translated;
+}
+
     // check timing
     public static function checkPeriod(){
         $today=get_transient('atlt_translation_day');
@@ -111,13 +145,20 @@ class Helpers{
             $a_per_mon=2000000;
             $total_translation = get_option('m_month_translated_chars', 0);
             $availableChars=$a_per_mon-$total_translation;
-        }else{
+        }else if($source=="ibm"){
+            $a_per_mon=1000000;
+            $total_translation = get_option('i_month_translated_chars', 0);
+            $availableChars=$a_per_mon-$total_translation;
+        }
+        
+        else{
             $a_per_mon=500000;
             $total_translation = get_option('g_month_translated_chars', 0);
             $availableChars=$a_per_mon-$total_translation;
         }
         return $availableChars;
     }
+
     public static function getAPIkey($source){
         $key='';
         $keys_arr= get_option('atlt_register');
@@ -129,6 +170,10 @@ class Helpers{
             if(isset($keys_arr['atlt_microsoft-api-key'])){
                 $key=$keys_arr['atlt_microsoft-api-key'];   
             }
+        }else if($source=="ibm"){
+            if(isset($keys_arr['atlt_ibm-translate-api-key'])){
+                $key=$keys_arr['atlt_ibm-translate-api-key'];   
+            }    
         }else{
             if(isset($keys_arr['atlt_api-key'])){
                 $key=$keys_arr['atlt_api-key'];   
@@ -207,4 +252,17 @@ class Helpers{
                return false;
            }
        }
+
+       public static function ibmSLangList($langCode,$list=false){
+        $json_lang_list='{"ar":"Arabic","bg":"Bulgarian","bn":"Bengali","cs":"Czech","da":"Danish","de":"German","el":"Greek","es":"Spanish","et":"Estonian","fi":"Finnish","fr":"French","ga":"Irish","gu":"Gujarati","he":"Hebrew","hi":"Hindi","hr":"Croatian","hu":"Hungarian","it":"Italian","ja":"Japanese","ko":"Korean","lt":"Lithuanian","lv":"Latvian","ml":"Malayalam","ms":"Malay","mt":"Maltese","nb":"Norwegian Bokmal","ne":"Nepali","nl":"Dutch","pl":"Polish","pt":"Portuguese","ro":"Romanian","ru":"Russian","si":"Sinhala","sk":"Slovakian","sl":"Slovenian","sv":"Swedish","ta":"Tamil","te":"Telugu","tr":"Turkish","uk":"Ukrainian","ur":"Urdu","vi":"Vietnamese","zh":"Simplified Chinese"}';
+        $langArr=json_decode($json_lang_list,true);
+        if($list){
+            return $langArr;
+        }
+        if(isset($langArr[$langCode])){
+            return true;
+        }else{
+            return false;
+        }
+    }
 }

@@ -73,10 +73,40 @@ if( !class_exists( 'Settings_Panel' ) ){
                 <td>'.number_format($total_aval).'<br/><span>(Available This Month)</span></td>
                 </tr>
             </table>
-            *Check your correct translation limit usage inside API dashboard if you are using same API key on multiple sites.';
+            <br/>
+            <span style="color:#0e840e;">*Check translation characters usage limit statistics inside API provider dashboard if you are using same API key on multiple sites.</span>';
             return $info_tbl;
         }
 
+        public function create_ibm_stats_tbl(){
+            $month = get_option('i_translation_month');
+            $total_translation = get_option('i_month_translated_chars', 0);
+            $a_per_mon=0;
+            $total_aval=0;
+            $a_per_mon=1000000;
+            $total_aval=$a_per_mon-$total_translation;
+            $info_tbl='<table>
+            <tr>
+                <th>Total Characters</th>
+                <th>'.number_format($a_per_mon).' / Month</th>
+                <th>Special Note</th>
+            </tr>
+            <tr>
+                <td><strong>Used Characters</strong></td>
+                <td>'.number_format($total_translation).'<br/><span>(Used This Month)</span></td>
+                <td rowspan="2" style="max-width:200px;">Plugin do not provide any free translation limit. 
+                All free characters translation limit provided by translate API provider - <strong>IBM Watson</strong></td>
+            </tr>
+            <tr> 
+                <td><strong>Available Characters</strong></td>
+                <td>'.number_format($total_aval).'<br/><span>(Available This Month)</span></td>
+                </tr>
+            </table>
+            <br/>
+            <span style="color:#0e840e;">*Check translation characters usage limit statistics inside API provider dashboard if you are using same API key on multiple sites.</span>';
+            return $info_tbl;
+        }
+        
 
         public function create_microsoft_stats_tbl(){
             $month = get_option('m_translation_month');
@@ -101,7 +131,8 @@ if( !class_exists( 'Settings_Panel' ) ){
                 <td>'.number_format($total_aval).'<br/><span>(Available This Month)</span></td>
                 </tr>
             </table>
-            *Check your correct translation limit usage inside API dashboard if you are using same API key on multiple sites.';
+            <br/>
+            <span style="color:#0e840e;">*Check translation characters usage limit statistics inside API provider dashboard if you are using same API key on multiple sites.</span>';
             return $info_tbl;
         }
 
@@ -110,21 +141,36 @@ if( !class_exists( 'Settings_Panel' ) ){
             $desc='';
             $sourceLang='en';
             $targetLang='fr';
-            $rawString='Hello World';
+            $rawString='Hello';
+            $apiKey='';
            $ajax_url= admin_url( 'admin-ajax.php' );
            $nonce= wp_create_nonce('atlt_nonce');
-            if($name=="microsoft"){
+        if($name=="microsoft")
+        {
              $apiKey= Helpers::getAPIkey("microsoft");
              $lbl='Microsoft Translation';
              $desc='<a target="_blank" href="https://locotranslate.com/how-to-generate-microsoft-translator-api-key/">Check Microsoft Translator API key generation guide.</a>';
-            }else if($name=="google"){
-             $apiKey= Helpers::getAPIkey("google");
-             $lbl='Google Translation';
-             $desc= '<a target="_blank" href="https://locotranslate.com/howto-generate-google-translate-api-key/">Check Google Translator API key generation guide.</a>';
+        }else if($name=="ibm")
+            {
+                $keys_arr= get_option('atlt_register');
+                $lbl='IBM Translation';
+                $desc='<a target="_blank" href="https://locoaddon.com/how-to-generate-ibm-watson-translator-api-key/">How to generate IBM Watson Translator free API key?</a>';
+                
+                if(!empty($keys_arr['atlt_ibm-translate-api-key'])&& 
+                !empty($keys_arr['atlt_ibm-translate-url'])){
+                    $apiKey=$keys_arr['atlt_ibm-translate-api-key'];
+                    $lbl='IBM Translate';
+                    }
+
+          }  else if($name=="google")
+            {
+                $apiKey= Helpers::getAPIkey("google");
+                $lbl='Google Translation';
+                $desc= '<a target="_blank" href="https://locotranslate.com/howto-generate-google-translate-api-key/">Check Google Translator API key generation guide.</a>';
             }else{
              $apiKey= Helpers::getAPIkey("yandex");
              $lbl='Yandex Translation';
-             $desc='<a target="_blank" href="https://tech.yandex.com/translate/">Click here to get Yandex Translator free API key.</a>';
+             $desc='<span style="color:#e00b0b;">*Yandex Translate API v1 has been deprecated from June 01, 2020. Yandex has stopped providing free translate API v1 keys.<br/>If you have already generated Yandex Translate v1 API key only then you can use Yandex for automatic  translations.</span>';
             }
             if($apiKey){
            $output .='<div><a class="atlt_test_api button button-primary button-small"
@@ -139,9 +185,10 @@ if( !class_exists( 'Settings_Panel' ) ){
             }else{
                 $output.=$desc;
             }
-            
+       
             return $output;
-        }
+      
+    }
         /*
         |--------------------------------------------------------------------
         |   return all settings fields to be initialized in settings page
@@ -205,24 +252,34 @@ if( !class_exists( 'Settings_Panel' ) ){
                 <td>'.number_format($today_aval).'<br/><span>(Available Today)</span></td>
                 <td>'.number_format($total_aval).'<br/><span>(Available This Month)</span></td>
                 </tr>
-            </table>';
+            </table>
+            <br/>
+            <span style="color:#e00b0b;">*Yandex Translate API v1 has been deprecated from June 01, 2020. Yandex has stopped providing free translate API v1 keys.<br>If you have already generated Yandex Translate v1 API key only then you can use Yandex for automtatic translations.</span>';
 
+            if( function_exists( 'loco_plugin_version' ) && version_compare( loco_plugin_version() , '2.3.3' , '>')  ):
+                $settingArr[]= array(
+                    'name'  => $this->PREFIX.'rollback-request',
+                    'id'    => $this->PREFIX.'rollback-request',
+                    'class' => $this->PREFIX.'rollbakBtn',
+                    'label'  => 'Rollback Loco Translate To Version 2.3.3:',
+                    'desc' => '<div id="Btloco_rollback" class="button primary">Rollback Here</div>
+                    <p class="notices" style="color:#d61919;"><strong>Automatic Translate Addon For Loco Translate</strong> is only compatible with Loco Translate official plugin version <strong>2.3.3</strong> or lower.<br/>Currently you are using Loco Translate official plugin version 2.4.0 or higher.<br/>Please rollback to use all features of this addon.<br/><br/>You can also rollback via <a href="https://wordpress.org/plugins/wp-rollback/">WP Rollback plugin</a> easily if you face any issue in above rollback process.</p>
+                    ',
+                    'type'  => 'html',
+                );
+            endif;
 
             $pro_per_day=1000000;
             $pro_per_mon=10000000;
             $pro_info='<table>
                 <tr>
-                    <th>Yandex Translate API<br/>(Free Char Limit)</th>
-                    <td style="min-width:200px;">'.number_format($pro_per_day).' / Day<br/>'.number_format($pro_per_mon).' / Month</td>
-                    <td rowspan="3" style="max-width:200px;"><p>Free characters translation limit only provided by Translate API providers, e.g. - Google, Microsoft, Yandex etc.<br/>Plugin do not provide any free characters limit for automatic translations.</p></td>
+                    <th style="vertical-align:middle;">Google Translate API</th>
+                    <td style="min-width:200px;">'.number_format(500000).' / Month<br/>(Free Char Limit)</td>
+                    <td rowspan="2" style="max-width:200px;"><p>Free characters translation limit only provided by Translate API providers, e.g. - Google, Microsoft, IBM etc.<br/>Plugin doesn\'t provide any free characters limit for automatic translations.</p></td>
                 </tr>
                 <tr>
-                    <th>Google Translate API<br/>(Free Char Limit)</th>
-                    <td style="min-width:200px;">'.number_format(500000).' / Month</td>
-                </tr>
-                <tr>
-                    <th>Microsoft Translator API<br/>(Free Char Limit)</th>
-                    <td style="min-width:200px;">'.number_format(2000000).' / Month</td>
+                    <th style="vertical-align:middle;">Microsoft Translator API</th>
+                    <td style="min-width:200px;">'.number_format(2000000).' / Month<br/>(Free Char Limit)</td>
                 </tr>
                 </table>';
           
@@ -230,10 +287,30 @@ if( !class_exists( 'Settings_Panel' ) ){
                 'name'  => $this->PREFIX.'api-key',
                 'id'    => $this->PREFIX.'api-key',
                 'class' => $this->PREFIX.'settings-field',
-                'label'  => 'Enter Yandex Translate<br/>API Key:',
+                'label'  => 'Enter Yandex Translate<br/>API v1 Key:',
                 'desc'  =>$this->APIIntegrationTesting("yandex"),
                 'type'  => 'text',
                 'placeholder'=>__('Yandex API Key','cmb2'),
+                'default' => ''
+            );
+
+            $settingArr[]=array(
+                'name'  => $this->PREFIX.'ibm-translate-api-key',
+                'id'    => $this->PREFIX.'ibm-translate-api-key',
+                'class' => $this->PREFIX.'settings-field',
+                'label'  => 'Enter IBM Translate<br/>API Key:',
+                'type'  => 'text',
+                'placeholder'=>__('IBM Translate API Key','cmb2'),
+                'default' => ''
+            );
+            $settingArr[]=array(
+                'name'  => $this->PREFIX.'ibm-translate-url',
+                'id'    => $this->PREFIX.'ibm-translate-url',
+                'class' => $this->PREFIX.'settings-field',
+                'label'  => 'Enter IBM Translate URL:',
+                'desc'  =>$this->APIIntegrationTesting("ibm"),
+                'type'  => 'text',
+                'placeholder'=>__('IBM Watson Translate URL','cmb2'),
                 'default' => ''
             );
        if(Helpers::userType()=="pro" && Helpers::proInstalled()==false) {
@@ -330,7 +407,6 @@ if( !class_exists( 'Settings_Panel' ) ){
                 'placeholder'=>__('50','cmb2'),
                 'default' => '50'
             );
-
            
            // if(Helpers::userType()=="pro") {
                
@@ -354,12 +430,21 @@ if( !class_exists( 'Settings_Panel' ) ){
                 'desc'  => $info_tbl,
                 'type'  => 'html'
             );
+
+            $settingArr[]= array(
+                'name'  => $this->PREFIX.'ibm-traslation-limit',
+                'id'    => $this->PREFIX.'ibm-traslation-limit',
+                'class' => $this->PREFIX.'settings-field',
+                'label' => 'IBM Translate<br>Free Translation Limit:',
+                'desc'  =>$this->create_ibm_stats_tbl(),
+                'type'  => 'html'
+                 ); 
             if(Helpers::userType()=="free") {
                 $settingArr[]=  array(
                     'name'  => $this->PREFIX.'upgrade-to-pro',
                     'id'    => $this->PREFIX.'upgrade-to-pro',
                     'class' => $this->PREFIX.'settings-field',
-                    'label' => 'Increase Translation Limit<br/>Using Pro License:',
+                    'label' => 'Extra Translate APIs Support<br/>Using Pro License:',
                     'desc'  => $pro_info,       
                     'type'  => 'html'
                 );
@@ -474,10 +559,13 @@ if( !class_exists( 'Settings_Panel' ) ){
 
             $api_key = $this->ce_get_option( $this->PREFIX.'api-key');
 
+            $ibm_api_key = $this->ce_get_option( $this->PREFIX.'ibm-translate-api-key');
             if( isset( $api_key ) && !empty( $api_key ) ){
                 return;
             }
-
+            if( isset( $ibm_api_key ) && !empty( $ibm_api_key ) ){
+                return;
+            }
             // Show API message only in translation editor page
             if( isset($_REQUEST['action']) && $_REQUEST['action'] == 'file-edit' ){
                 $plugin_info = get_plugin_data( ATLT_FILE , true, true );
