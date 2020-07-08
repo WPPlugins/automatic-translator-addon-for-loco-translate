@@ -28,7 +28,7 @@ class Helpers{
     }
 
     public static function proInstalled(){
-        if (is_plugin_active('loco-automatic-translate-addon-pro/loco-automatic-translate-addon-pro.php')) {
+        if (defined('ATLT_PRO_FILE')) {
             return true;
         }else{
             return false;

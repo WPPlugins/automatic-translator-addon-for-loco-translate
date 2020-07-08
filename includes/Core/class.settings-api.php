@@ -546,7 +546,7 @@ class Settings_API {
             $license_key=get_option("LocoAutomaticTranslateAddonPro_lic_Key","");
             $is_pro_active=is_plugin_active('loco-automatic-translate-addon-pro/loco-automatic-translate-addon-pro.php');
             $license_type=get_option('atlt-type');
-            $download_url =esc_url( add_query_arg( 'license-key',$license_key , 'https://locotranslate.com/data/download-plugin.php' ) );
+            $download_url =esc_url( add_query_arg( 'license-key',$license_key , 'https://locoaddon.com/data/download-plugin.php' ) );
 
             if($license_type=='pro' && $license_key!= '' && $is_pro_active) {
                 ?>
@@ -557,8 +557,8 @@ class Settings_API {
                 <p><a href="https://wordpress.org/support/plugin/automatic-translator-addon-for-loco-translate/reviews/#new-post" class="button button-primary">Submit Review! ★★★★★</a></p>
                 <h2>Important Notice & Links</h2>
                 <p>Plugin do not provide any free translation limit, it only provides setting panel to use third party translate APIs. All free characters translation limit provided by third party translate API providers - <strong>Google, Microsoft, IBM etc.</strong> You can grab translate API keys from these providers by following below instructions.</p>
-                <p><a style="font-size:12px" href="https://locotranslate.com/howto-generate-google-translate-api-key/" target="_blank" class="button button-secondary">Generate Google Translate API Key</a></p>
-                <p><a style="font-size:12px" href="https://locotranslate.com/how-to-generate-microsoft-translator-api-key/" target="_blank" class="button button-secondary">Generate Microsoft Translate API Key</a></p>
+                <p><a style="font-size:12px" href="https://locoaddon.com/howto-generate-google-translate-api-key/" target="_blank" class="button button-secondary">Generate Google Translate API Key</a></p>
+                <p><a style="font-size:12px" href="https://locoaddon.com/how-to-generate-microsoft-translator-api-key/" target="_blank" class="button button-secondary">Generate Microsoft Translate API Key</a></p>
                 <p><a style="font-size:12px" href="https://www.ibm.com/in-en/cloud/watson-language-translator/pricing" target="_blank" class="button button-secondary">Generate IBM Translate API Key</a></p>
             <?php
             }
@@ -574,7 +574,7 @@ class Settings_API {
                 <h2>Install Loco Automatic Translate Addon Pro</h2>
                 <p>Dear User,<br/><br/>You have activated pro license but didn't install <strong>Loco Automatic Translate Addon Pro</strong> plugin files. Please install and activate Loco Automatic Translate Addon Pro to enjoy all premium features.</p>
                 <p><a href="<?php echo $download_url ?>" target="_blank" class="button button-primary">Download Pro Plugin</a></p>
-                <p>or visit<br/><a href="https://locotranslate.com/my-account/downloads/" target="_blank">https://locotranslate.com/my-account/downloads/</a></p>
+                <p>or visit<br/><a href="https://locoaddon.com/my-account/downloads/" target="_blank">https://locoaddon.com/my-account/downloads/</a></p>
             <?php
             }
             else {
@@ -588,11 +588,12 @@ class Settings_API {
                     <li>Microsoft Translate API.</li>
                     <li>Google & Microsoft automated translations are 70% better than IBM.</li>
                     <li>Google Translate provides 500,000 Char / Month free for automated translations while Microsoft Translate provides free 2,000,000 Char / Month</li>
+                    <li style="background:#fffb7a;">NEW - Use Google page translate button for unlimited translations without any API key.<br/>✅ Available Inside Pro Version 1.1<br/><span style="font-size:11px;font-weight:bold;">(Release date:- 27 June, 2020)</span></li>
                     <li>Reset translations with one click.</li>
                     <li>Regular updates with new features</li>
                     <li>Premium support via email.</li>
                 </ul>
-                <p><a href="https://locotranslate.com/addon/loco-automatic-translate-premium-license-key/" target="_blank" class="button button-primary">Buy Pro ($18 - $88)</a></p>
+                <p><a href="https://locoaddon.com/addon/loco-automatic-translate-premium-license-key/" target="_blank" class="button button-primary">Buy Pro ($18 - $88)</a></p>
             <?php
             }
             ?>

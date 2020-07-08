@@ -22,8 +22,6 @@ if (!class_exists('ALTLReviewNotice')) {
 	 * @return void
 	 */
 	public function atlt_load_script() {
-		wp_register_script( 'atlt-feedback-notice-script', ATLT_URL. 'assets/js/atlt-admin-feedback-notice.js', array( 'jquery' ),null, true );
-        wp_enqueue_script( 'atlt-feedback-notice-script' );
         wp_register_style( 'atlt-feedback-notice-styles',ATLT_URL.'assets/css/atlt-admin-feedback-notice.css' );
         wp_enqueue_style( 'atlt-feedback-notice-styles' );
     }
@@ -35,7 +33,6 @@ if (!class_exists('ALTLReviewNotice')) {
     }
    // admin notice  
     public function atlt_admin_notice_for_reviews(){
-        
         if( !current_user_can( 'update_plugins' ) ){
             return;
          }
@@ -90,7 +87,7 @@ if (!class_exists('ALTLReviewNotice')) {
         </div>
         </div>';
 
- return sprintf($html,
+ $output= sprintf($html,
         $wrap_cls,
         $img_path,
         $p_name,
@@ -103,8 +100,71 @@ if (!class_exists('ALTLReviewNotice')) {
         $not_like_it_text//10
       
         );
-        
-       }
+    
+       $scripts='<script>jQuery(document).ready(function ($) {
+        $(".atlt_dismiss_notice").on("click", function (event) {
+            var $this = $(this);
+            var wrapper=$this.parents(".atlt-feedback-notice-wrapper");
+            var ajaxURL=wrapper.data("ajax-url");
+            var ajaxCallback=wrapper.data("ajax-callback");
+            
+            $.post(ajaxURL, { "action":ajaxCallback }, function( data ) {
+                wrapper.slideUp("fast");
+              }, "json");
+    
+        });
+    });</script>';
+    $styles='<style>
+    .atlt-feedback-notice-wrapper.notice.notice-info.is-dismissible {
+        padding: 5px;
+        margin: 10px 20px 10px 0;
+        border-left-color: #4aba4a;
+    }
+    
+    .atlt-feedback-notice-wrapper .logo_container {
+        width: 80px;
+        display: inline-block;
+        margin-right: 10px;
+        vertical-align: top;
+    }
+    
+    .atlt-feedback-notice-wrapper .logo_container img {
+        width: 100%;
+        height: auto;
+    }
+    
+    .atlt-feedback-notice-wrapper .message_container {
+        width: calc(100% - 120px);
+        display: inline-block;
+        margin: 0;
+        vertical-align: top;
+    }
+    .atlt-feedback-notice-wrapper ul li {
+        float: left;
+        margin: 0px 5px;
+    }
+    
+    .atlt-feedback-notice-wrapper ul li.already_rated a:before {
+        color: #cc0000;
+        content: "\f153";
+        font: normal 16px/20px dashicons;
+        display: inline-block;
+        vertical-align: middle;
+        margin-right: 4px;
+        height: 22px;
+    }
+    .atlt-feedback-notice-wrapper ul li.already_rated a[title="Not Interested"] {
+        position: absolute;
+        right: 5px;
+        top: 5px;
+        z-index: 9;
+    }
+    .clrfix {
+        clear: both;
+    }
+    </style>';
+  return  $output.$scripts.$styles;
+}
 
     } //class end
 

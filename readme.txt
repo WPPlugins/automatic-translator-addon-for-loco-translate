@@ -26,7 +26,7 @@ This addon provides support to use IBM Watson Translator API for free users and 
 * You can automatic translate upto **1,000,000 characters** monthly free of cost using IBM Watson translator API.
 * Check auto translations inside Loco build-in editor to manually edit any machine translated string.
 * This plugin uses **[IBM Watson Translator](https://www.ibm.com/in-en/cloud/watson-language-translator/)** API to auto translate plugin / theme language(po) files. Grab free api key and translate URL:- [steps to grab free api key](https://locoaddon.com/how-to-generate-ibm-watson-translator-api-key/)
-* Pro version also supports Google & Microsoft Translator APIs - [Buy Pro](https://locotranslate.com/addon/loco-automatic-translate-premium-license-key/)
+* Pro version also supports Google & Microsoft Translator APIs - [Buy Pro](https://locoaddon.com/addon/loco-automatic-translate-premium-license-key/)
 
 > “If you spend too much time thinking about a thing, you'll never get it done. Stop wasting time, complete work smartly & quickly!”
 
@@ -54,7 +54,9 @@ This addon provides support to use IBM Watson Translator API for free users and 
 * ✅ **Reset Translations:** Available
 * ✅ **HTML Translations:** Not Available Now (Yandex Translate API v1 deprecated)
 * ✅ **Premium Support:** Quick support via email - contact@coolplugins.net (**Support time:- 24-48 hours**)
-* **Buy Premium License:** [$18 - $88](https://locotranslate.com/addon/loco-automatic-translate-premium-license-key/#pricing)
+* **Buy Premium License:** [$18 - $88](https://locoaddon.com/addon/loco-automatic-translate-premium-license-key/#pricing)
+
+https://youtu.be/RkVwHB3hppo
 
 **Important:** Plugin only provides settings to use third party translation APIs, it do not provide any free translations characters. All free translation characters usage limit provided by API providers. Any API provider can stop providing translation API or free usage limit anytime in future, in that case plugin will not support that API provider. 
 
@@ -66,7 +68,7 @@ https://www.youtube.com/watch?v=pjKNbkQNQDU
 
 This plugin is not developed by or affiliated with the "**Loco Translate**". It is a third party addon that provides automatic machine translations to quickly translate your theme or plugin language files.
 
-We(**CoolPlugins.net**) only manage [LocoTranslate.com](https://locotranslate.com) website, Loco Automatic Translate Addon(**this plugin**) and [Loco Automatic Translate Addon Premium License Key](https://locotranslate.com/addon/loco-automatic-translate-premium-license-key/).
+We(**CoolPlugins.net**) only manage [locoaddon.com](https://locoaddon.com) website, Loco Automatic Translate Addon(**this plugin**) and [Loco Automatic Translate Addon Premium License Key](https://locoaddon.com/addon/loco-automatic-translate-premium-license-key/).
 
 > We provide cool solutions to remove famous plugins limitations!
 
@@ -84,7 +86,7 @@ All automatic translations will machine translations, powered by IBM Watson Tran
 
 4. While editing any plugin or theme language file using Loco build-in editor, you will find an auto translator button at top to quickly translate all translatable strings with one-click.
 
-5. If you want to use Google Translate API or Microsoft Translator API then you need to purchase [premium license key](https://locotranslate.com/addon/loco-automatic-translate-premium-license-key/).
+5. If you want to use Google Translate API or Microsoft Translator API then you need to purchase [premium license key](https://locoaddon.com/addon/loco-automatic-translate-premium-license-key/).
 
 == Frequently Asked Questions ==
 = How it works? =
@@ -112,6 +114,16 @@ Microsoft Translator API provides free 2,000,000 char / month for translations.
 4. Free Translation Limit by API Providers
 
 == Changelog ==
+<strong>Version 1.9 | 23 JUN 2020</strong>
+<pre>
+Fixed:404 Not found bug with IBM translate.
+Fixed:unable to disable review notice bug
+Updated:Updated settings panel and translate popup content
+Removed: HTML string translation support.
+Added: added some checks in strings
+Improved:Improved IBM translation process
+Improved: Minor JS Improvements
+</pre>
 <strong>Version 1.8 | 12 JUN 2020</strong>
 <pre>
 Added: IBM Watson Translator API support.
@@ -119,7 +131,6 @@ Added: Notice! Yandex Translate API v1 deprecated.
 Fixed: Bug fixes
 Improved:endpoint updates
 Improved: code Improvements
-
 </pre>
 <strong>Version 1.7.5 | 27 MAY 2020</strong>
 <pre>

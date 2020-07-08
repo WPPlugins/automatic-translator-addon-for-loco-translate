@@ -149,7 +149,7 @@ if( !class_exists( 'Settings_Panel' ) ){
         {
              $apiKey= Helpers::getAPIkey("microsoft");
              $lbl='Microsoft Translation';
-             $desc='<a target="_blank" href="https://locotranslate.com/how-to-generate-microsoft-translator-api-key/">Check Microsoft Translator API key generation guide.</a>';
+             $desc='<a target="_blank" href="https://locoaddon.com/how-to-generate-microsoft-translator-api-key/">Check Microsoft Translator API key generation guide.</a>';
         }else if($name=="ibm")
             {
                 $keys_arr= get_option('atlt_register');
@@ -166,7 +166,7 @@ if( !class_exists( 'Settings_Panel' ) ){
             {
                 $apiKey= Helpers::getAPIkey("google");
                 $lbl='Google Translation';
-                $desc= '<a target="_blank" href="https://locotranslate.com/howto-generate-google-translate-api-key/">Check Google Translator API key generation guide.</a>';
+                $desc= '<a target="_blank" href="https://locoaddon.com/howto-generate-google-translate-api-key/">Check Google Translator API key generation guide.</a>';
             }else{
              $apiKey= Helpers::getAPIkey("yandex");
              $lbl='Yandex Translation';
@@ -213,7 +213,7 @@ if( !class_exists( 'Settings_Panel' ) ){
                 <tr>
                     <th><strong>FREE User</strong></th>
                     <th><a href="?page=loco-atlt-register">Enter License Key<br/><span>(Click Here!)</span></a></th>
-                    <th><a target="_blank" href="https://locotranslate.com/addon/loco-automatic-translate-premium-license-key/#pricing">Buy Pro License Key<br/><span>(Increase Translation Limit!)</span></a></th>
+                    <th><a target="_blank" href="https://locoaddon.com/addon/loco-automatic-translate-premium-license-key/#pricing">Buy Pro License Key<br/><span>(Increase Translation Limit!)</span></a></th>
                 </tr>
                 </table>';
                  $a_per_day=300000;
@@ -315,7 +315,7 @@ if( !class_exists( 'Settings_Panel' ) ){
             );
        if(Helpers::userType()=="pro" && Helpers::proInstalled()==false) {
         $key=Helpers::getLicenseKey();
-        $url =esc_url( add_query_arg( 'license-key',$key , 'https://locotranslate.com/data/download-plugin.php' ) );
+        $url =esc_url( add_query_arg( 'license-key',$key , 'https://locoaddon.com/data/download-plugin.php' ) );
 
         $settingArr[]=array(
             'name'  => $this->PREFIX.'install-pro',
@@ -384,7 +384,7 @@ if( !class_exists( 'Settings_Panel' ) ){
                     'id'    => $this->PREFIX.'google-api-key-demo',
                     'class' => $this->PREFIX.'settings-field',
                     'label' => 'Enter Google Translate<br>API Key:',
-                    'desc'  =>'<a href="https://locotranslate.com/addon/loco-automatic-translate-premium-license-key/#pricing" target="_blank"><img  style="width:auto" src="'.ATLT_URL.'/assets/images/google-api.png" alt="Add Google Translate API Key"></a>',
+                    'desc'  =>'<a href="https://locoaddon.com/addon/loco-automatic-translate-premium-license-key/#pricing" target="_blank"><img  style="width:auto" src="'.ATLT_URL.'/assets/images/google-api.png" alt="Add Google Translate API Key"></a>',
                     'type'  => 'html'
                 );
                 $settingArr[]=
@@ -393,7 +393,16 @@ if( !class_exists( 'Settings_Panel' ) ){
                     'id'    => $this->PREFIX.'microsoft-api-key-demo',
                     'class' => $this->PREFIX.'settings-field',
                     'label' => 'Enter Microsoft Translator<br>API Key:',
-                    'desc'  =>'<a href="https://locotranslate.com/addon/loco-automatic-translate-premium-license-key/#pricing" target="_blank"><img  style="width:auto" src="'.ATLT_URL.'/assets/images/microsoft-api.png" alt="Add Microsoft Translator API Key"></a>',
+                    'desc'  =>'<a href="https://locoaddon.com/addon/loco-automatic-translate-premium-license-key/#pricing" target="_blank"><img  style="width:auto" src="'.ATLT_URL.'/assets/images/microsoft-api.png" alt="Add Microsoft Translator API Key"></a>',
+                    'type'  => 'html'
+                );
+                $settingArr[]=
+                array(
+                    'name'  => $this->PREFIX.'google-page-translate-button-demo',
+                    'id'    => $this->PREFIX.'google-page-translate-button-demo',
+                    'class' => $this->PREFIX.'settings-field',
+                    'label' => 'Google Translate Button<br>No API Key Required:<br/><img src='.ATLT_URL.'/assets/images/powered-by-google.png>',
+                    'desc'  =>'<a href="https://locoaddon.com/addon/loco-automatic-translate-premium-license-key/#pricing" target="_blank"><img  style="width:auto" src="'.ATLT_URL.'/assets/images/google-translate-button.png" alt="Add Microsoft Translator API Key"><br/>✅ Available Inside Pro Version 1.1<br/><span style="font-size:11px;font-weight:bold;">(Release date:- 27 June, 2020)</span></a>',
                     'type'  => 'html'
                 );
         }
@@ -418,7 +427,7 @@ if( !class_exists( 'Settings_Panel' ) ){
                'id'    => $this->PREFIX.'supported-lang-list',
                'class' => $this->PREFIX.'settings-field',
                'label' => 'Supported Languages List',
-               'desc'  =>'<a target="_blank" href="https://locotranslate.com/supported-languages/">Click here to view All Supported Languages</a>',
+               'desc'  =>'<a target="_blank" href="https://locoaddon.com/supported-languages/">Click here to view All Supported Languages</a>',
                'type'  => 'html'
               );
             $settingArr[]=
@@ -574,7 +583,7 @@ if( !class_exists( 'Settings_Panel' ) ){
                 $HTML = '<div class="notice notice-warning inline is-dismissible"><p>'.$translation.'</p></div>';
                 echo $HTML;
             }else if( isset( $_REQUEST['page'] ) && $_REQUEST['page'] == 'loco-atlt' ){
-                $message = sprintf('Get a free API KEY from %s and save it below to enable the Auto Translation feature.','<a href="https://tech.yandex.com/translate/" target="_blank">Yandex.com</a>');
+                $message = sprintf('Get a free API KEY from %s and save it below to enable the Auto Translation feature.','<a href="https://cloud.ibm.com/registration" target="_blank">IBM Watson Language Translator</a>');
                 $translation = __($message,'loco-translate-addon');
                 $HTML = '<div class="notice notice-warning inline is-dismissible"><p>'.$translation.'</p></div>';
                 echo $HTML;

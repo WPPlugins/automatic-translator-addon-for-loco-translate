@@ -2,7 +2,7 @@
 /*
 Plugin Name:Automatic Translate Addon For Loco Translate
 Description:Auto language translator add-on for Loco Translate official plugin version 2.3.3 or lower to translate plugins and themes translation files into any language via fully automatic machine translations via IBM Watson Translate API.
-Version:1.8
+Version:1.9
 License:GPL2
 Text Domain:loco-translate-addon
 Domain Path:languages
@@ -14,7 +14,7 @@ use LocoAutoTranslateAddon\Helpers\Helpers;
 use LocoAutoTranslateAddon\Helpers\Atlt_rollback;
  /**
  * @package Loco Automatic Translate Addon
- * @version 1.8
+ * @version 1.9
  */
 if (!defined('ABSPATH')) {
     die('WordPress Environment Not Found!');
@@ -23,7 +23,7 @@ if (!defined('ABSPATH')) {
 define('ATLT_FILE', __FILE__);
 define('ATLT_URL', plugin_dir_url(ATLT_FILE));
 define('ATLT_PATH', plugin_dir_path(ATLT_FILE));
-define('ATLT_VERSION', '1.8');
+define('ATLT_VERSION', '1.9');
 
 class LocoAutoTranslate
 {
@@ -43,12 +43,10 @@ class LocoAutoTranslate
         add_action('wp_ajax_free_test_api_provider',array($this,'atlt_free_test_api_provider'));
         add_action('init',array($this,'checkStatus'));
         add_action('init',array($this,'updateSettings'));
-         add_action('plugins_loaded', array($this,'include_files'));
-        
-      
+        add_action('plugins_loaded', array($this,'include_files'));
         }   
     }
-
+    
     /**
      * This function hooked with AJAX to rollback loco translate plugin
      */
@@ -210,7 +208,7 @@ class LocoAutoTranslate
               $apiKey = $api_key;
               $keys_arr= get_option('atlt_register');
                     if(isset($keys_arr['atlt_ibm-translate-url'])){
-                        $args['base'] =$keys_arr['atlt_ibm-translate-url'];   
+                        $args['base'] =$keys_arr['atlt_ibm-translate-url'].'/v3/translate?version=2018-05-01';   
                     }
                 if(Helpers::ibmSLangList($targetLang)==false){
                     echo  $this->errorResponse('IBM Translator Does not support this language');
@@ -287,12 +285,25 @@ class LocoAutoTranslate
 
      if (current_user_can('activate_plugins')) {
         $key=Helpers::getLicenseKey();
-        $url =esc_url( add_query_arg( 'license-key',$key , 'https://locotranslate.com/data/download-plugin.php' ) );
+        $url =esc_url( add_query_arg( 'license-key',$key , 'https://locoaddon.com/data/download-plugin.php' ) );
         $title = "Loco Automatic Translate Addon Pro";
-        echo '<div class="error loco-pro-missing" style="border:2px solid;border-color:#dc3232;"><p>' . 
-        sprintf('You are using <strong>%s</strong> license. Please also install and activate <strong>%s</strong> plugin files to enjoy all premium featues and automatic premium updates.</p>
-        <p><a href="%s" target="_blank" title="%s" class="button button-primary"><strong>Download %s plugin</strong></a> and install it, you can also download it from <a href="https://locotranslate.com/my-account/downloads/" target="_blank">https://locotranslate.com/my-account/downloads/</a>', 
-        esc_attr($title),esc_attr($title),esc_url($url),esc_attr($title),esc_attr($title)) . '.</p></div>';
+
+        if( class_exists( 'LocoAutoTranslateAddonPro' ) ){
+            // no further execution required
+            return;
+        }
+        
+        if( false == file_exists( WP_PLUGIN_DIR . '/loco-automatic-translate-addon-pro') ){
+            echo '<div class="error loco-pro-missing" style="border:2px solid;border-color:#dc3232;"><p>' . 
+            sprintf('You are using <strong>%s</strong> license. Please also install and activate <strong>%s</strong> plugin to enjoy all premium featues and automatic premium updates.</p>
+            <p><a href="%s" target="_blank" title="%s" class="button button-primary"><strong>Download %s plugin</strong></a> and install it, you can also download it from <a href="https://locoaddon.com/my-account/downloads/" target="_blank">https://locoaddon.com/my-account/downloads/</a>', 
+            esc_attr($title),esc_attr($title),esc_url($url),esc_attr($title),esc_attr($title)) . '.</p></div>';
+        }else{
+            echo '<div class="error loco-pro-missing" style="border:2px solid;border-color:#dc3232;"><p>' . 
+            sprintf('You are using <strong>%s</strong> license. Please also activate <strong>%s</strong> plugin to enjoy all premium featues and automatic premium updates.</p>', 
+            esc_attr($title),esc_attr($title)) . '</p></div>';
+        }
+
      }
   }
 
@@ -359,7 +370,7 @@ class LocoAutoTranslate
 
                     $keys_arr= get_option('atlt_register');
                     if(isset($keys_arr['atlt_ibm-translate-url'])){
-                        $args['base'] =$keys_arr['atlt_ibm-translate-url'];   
+                        $args['base'] =$keys_arr['atlt_ibm-translate-url'].'/v3/translate?version=2018-05-01';   
                     }
                     $args['key'] = $apikey;
                     $ibm_obj= new ibmTranslator(); 
@@ -468,7 +479,6 @@ class LocoAutoTranslate
     return $data; 
 }
 
-
   /*
    |------------------------------------------------------------------------
    |  Enqueue required JS file
@@ -481,16 +491,31 @@ class LocoAutoTranslate
     wp_register_script( 'settings-sweet-alert', ATLT_URL.'assets/sweetalert/sweetalert.min.js',array('jquery'),false, true);
     wp_register_script( 'test-api', ATLT_URL.'assets/js/api-testing.js', array('jquery','settings-sweet-alert'));
     wp_register_script( 'atlt-rollback', ATLT_URL.'assets/js/atlt-rollback.js', array('jquery'));
-    wp_register_script( 'loco-js-editor', ATLT_URL.'assets/js/loco-js-editor.min.js', array('loco-js-min-admin'),ATLT_VERSION, true);
-  
-   
+        if(Helpers::userType()=="free"){
+                wp_register_script( 'loco-js-editor', ATLT_URL.'assets/js/loco-js-editor.js', array('loco-js-min-admin'),ATLT_VERSION, true);
+        }else{
+            // if PRO version is installed then load assets
+            if(Helpers::proInstalled() && version_compare(ATLT_PRO_VERSION,'1.1', '>=')){
+                wp_register_script( 'loco-js-editor', ATLT_PRO_URL.'assets/js/loco-js-editor.js', array('loco-js-min-admin'),ATLT_PRO_VERSION, true);
+                wp_register_script( 'loco-addon-custom', ATLT_PRO_URL.'assets/js/custom.js', array('loco-js-min-admin'),ATLT_PRO_VERSION, true);
+                wp_register_style('loco-addon-custom-css', ATLT_PRO_URL.'assets/css/custom.css',null, 
+                ATLT_PRO_VERSION,'all');
+            }else{
+                wp_register_script( 'loco-js-editor', ATLT_URL.'assets/js/loco-js-editor.js', array('loco-js-min-admin'),ATLT_VERSION, true);
+            }
+        }
+        
+
     if (isset($_REQUEST['action']) && $_REQUEST['action'] == 'file-edit')
      {
          $data=array();
          wp_enqueue_script('sweet-alert');
-     
+         if(Helpers::userType()=="pro"){
+            wp_enqueue_script('loco-addon-custom');
+            wp_enqueue_style('loco-addon-custom-css');
+         }
          wp_enqueue_script('loco-js-editor');
-       
+     
          $status=Helpers::atltVerification();
          $data['api_key']['yApiKey']=Helpers::getAPIkey("yandex");
          $data['info']['yAvailableChars']=Helpers::getAvailableChars("yandex");
@@ -538,10 +563,15 @@ class LocoAutoTranslate
                 }
          }
          $extraData['preloader_path']=ATLT_URL.'/assets/images/preloader.gif';
+         $extraData['gt_preview']=ATLT_URL.'/assets/images/powered-by-google.png';
          wp_localize_script('loco-js-editor', 'ATLT', $data);
          wp_localize_script('loco-js-editor', 'extradata', $extraData);
-    }
-
+         
+         if(Helpers::proInstalled() && version_compare(ATLT_PRO_VERSION,'1.1', '>=')){
+                wp_localize_script('loco-addon-custom', 'ATLT', $data);
+                wp_localize_script('loco-addon-custom', 'extradata', $extraData);
+            }
+    }    
     if (isset($_REQUEST['page']) && $_REQUEST['page'] == 'loco-atlt')
     {
         wp_enqueue_script('settings-sweet-alert');

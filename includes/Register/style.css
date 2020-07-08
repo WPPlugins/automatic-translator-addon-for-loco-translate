@@ -1,4 +1,3 @@
-
 .el-license-container .el-license-field {
     display: block;
     margin-bottom: 15px;
@@ -24,14 +23,18 @@
     background: #fff;
     border-radius: 4px;
 }
-.el-license-container .notice-error, .el-license-container div.error {
+
+.el-license-container .notice-error,
+.el-license-container div.error {
     background: rgba(220, 50, 50, 0.11);
     margin: 0;
 }
-.el-license-container .el-license-title{
+
+.el-license-container .el-license-title {
     margin-top: 0;
     font-size: 30px;
 }
+
 .el-license-info li {
     list-style: none;
     padding: 0;
@@ -50,16 +53,31 @@
     right: 2px;
 }
 
-.el-license-valid, .el-license-invalid {
+.el-license-valid,
+.el-license-invalid {
     padding: 0px 5px 2px;
     color: #fff;
     background-color: #8fcc77;
     border-radius: 3px;
 }
+
 .el-license-invalid {
     background-color: #f44336;
 }
+
 .el-license-key {
     font-weight: 700;
     opacity: 0.8;
+}
+
+div#activating-loco-pro-response {
+    position: fixed;
+    margin: 0 auto;
+    display: block;
+    top: 50%;
+    left: 40%;
+    color: black;
+    font-size: 21px;
+    background: #f5f5f5;
+    padding: 45px;
 }

@@ -11,13 +11,11 @@
     let event = document.createEvent('event');
     event.initEvent('atlt_run_translation');
     createSettingsPopup();
-
-    $('#atlt-dialog .atlt-ok.button').on('click',function(){
+ $('#atlt-dialog .atlt-ok.button').on('click',function(){
         // hide dialog container by finding main parent DOM
         localStorage.removeItem('unSavedString');
         $("#atlt-dialog").parent('.ui-dialog').hide();
     });
-
     var loco = window.locoScope,
         conf = window.locoConf,
         syncParams = null,
@@ -682,12 +680,12 @@ $(document).ready(function(){
                if(type=="html"){
                    if((isHTML(item.source))){
                    item.target="";
-                }else if(isAllowedChars(item.source) && isPlacehodersChars(item.source)==false){
+                }else if(isAllowedChars(item.source) && isPlacehodersChars(item.source)===false){
                     item.target="";
                 }
                 }
                if(type=="plain"){
-                if( isPlacehodersChars(item.source)==true){
+                if( isPlacehodersChars(item.source)===true){
                     item.target="";
                 }
                 else if(isHTML(item.source) || isAllowedChars(item.source)){
@@ -738,7 +736,7 @@ $(document).ready(function(){
     $("#atlt-settings-form").submit(function( event ) {  
         event.preventDefault(); 
         const user_type=ATLT["info"].type;
-        let strType = $("input[name='translationtype']:checked").val();
+        let strType ="plain";
         let apiType = $("input[name='api_type']:checked").val();
         let mainBtn=$("#cool-auto-translate-btn");
         var thisBtn=$("#cool-auto-translate-start");
@@ -746,10 +744,7 @@ $(document).ready(function(){
         var todayLimit= mainBtn.data('today-limit');
         var totalLimit= mainBtn.data('total-limit');
         let  targetLang='';
-        if(user_type=="free" && strType=="html"){
-            alert("HTML Translation Only Available in the PRO version");
-            return false;
-        }
+       
         if(user_type=="free" && apiType=="google"){
             alert("Google Translation Only Available in the PRO version");
             return false;
@@ -767,14 +762,6 @@ $(document).ready(function(){
             targetLang=conf['locale']["lang"];
         }else{
             targetLang=getTargetLang();
-        }
-        if(apiType=="google" && strType=="html"){
-            alert("Google Translate Only Support Plain Text Translation");
-            return false;
-        }
-        if(apiType=="microsoft" && strType=="html"){
-            alert("Microsoft Translator Only Support Plain Text Translation");
-            return false;
         }
         if(apiType=="google"){
             if(targetLang=="zh"){
@@ -837,18 +824,6 @@ $(document).ready(function(){
                 textToTranslateArr:plainStrArr,
                 strType:"plain",
                 };
-            }else{
-                    if(htmlStrArr.length==0){
-                        $("#atlt-dialog").parent('.ui-dialog').hide();
-                        mainBtn.attr('disabled','disabled');
-                        alert("You have no untranslated HTML strings");
-                        window.location.reload();
-                        return;
-                    }
-                dataObj = {  
-                    textToTranslateArr:htmlStrArr,
-                    strType:"html",
-                    };
             }
             // create data object for later use
             dataObj.orgStrArr=orgStrArr;
@@ -933,15 +908,12 @@ function atlt_translate(data) {
     
     atlt_ajax_translation_request(data, "POST").success(function(
       resp,status,xhr) {
-      //   console.log(resp);
-
  if(xhr.status==200 && resp!=null){
 
         const json_resp = JSON.parse(resp);
         let responseObj;
         let apiProvider=window.locoEditorStats.dataObj.apiType;
-   //     console.log(window.locoEditorStats.dataObj);
-
+ 
         if(json_resp['error'] && json_resp['error']['code']==800)
         {
             let errorMsz= json_resp['error']['message'];
@@ -1154,7 +1126,7 @@ function filterRawObject(rawArray,filterType){
        (Array.isArray(htmlStrings)&& htmlStrings.length)
     ){
     const inActiveBtn='<fieldset><button title="Add API key to enable this feature." id="cool-auto-translate-btn" disabled class="button has-icon icon-translate">Auto Translate</button> <a style="font-size:9px;display:block;margin-left:8px;" target="_blank" href="https://www.ibm.com/in-en/cloud/watson-language-translator/pricing">Get Free API Key</a></fieldset>';
-    const disabledBtn='<fieldset><button title="Buy PRO." id="cool-auto-translate-btn" disabled class="button has-icon icon-translate">Auto Translate</button><div style="max-width:320px; display:inline-block;margin-top: 4px;"><span style="font-size:12px;display:inline-block;margin-left:8px;">You have exceeded free translation limit. In order to extend the limit - <a target="_blank" style="font-size:14px;display:inline-block;margin-left:8px;" target="_blank" href="https://locotranslate.com/addon/loco-automatic-translate-premium-license-key/#pricing">Buy Premium License</a></span></div></fieldset>';
+    const disabledBtn='<fieldset><button title="Buy PRO." id="cool-auto-translate-btn" disabled class="button has-icon icon-translate">Auto Translate</button><div style="max-width:320px; display:inline-block;margin-top: 4px;"><span style="font-size:12px;display:inline-block;margin-left:8px;">You have exceeded free translation limit. In order to extend the limit - <a target="_blank" style="font-size:14px;display:inline-block;margin-left:8px;" target="_blank" href="https://locoaddon.com/addon/loco-automatic-translate-premium-license-key/#pricing">Buy Premium License</a></span></div></fieldset>';
     const apiKey=ATLT["api_key"]["yApiKey"];
     const proActiveBtn='<fieldset><button id="cool-auto-translate-btn" class="button has-icon icon-translate">Auto Translate</button></fieldset>';
     const allowed=ATLT["info"].allowed;
@@ -1228,8 +1200,6 @@ if((Array.isArray(savedStrings) && savedStrings.length)){
 }
 
 }
-
-
 // mark unsaved  after ajax translation process 
 function markUnsavedString(){
     const unSavedString = JSON.parse(localStorage.getItem('unSavedString'));
@@ -1305,6 +1275,7 @@ function atltFormatNumber(num) {
 // create popup model for translation settings
 function createSettingsPopup(){
     let preloaderImg=extradata['preloader_path'];
+    let gtPreviewImg=extradata['gt_preview'];
     const userInfo=ATLT["info"].type;
     const yAC=ATLT["info"].yAvailableChars;
     const iAC=ATLT["info"].iAvailableChars;
@@ -1336,7 +1307,7 @@ function createSettingsPopup(){
          contCls="html-disabled";
          gContCls='g-disabled';
          mContCls='m-disabled';
-         proLbl='<span class="atlt-pro-feature"><a href="https://locotranslate.com/addon/loco-automatic-translate-premium-license-key/#pricing" target="_blank" style="color:red;font-weight:bold;font-size:0.9em;" title="Only For Pro Users">PRO Only</a></span>';
+         proLbl='<span class="atlt-pro-feature"><a href="https://locoaddon.com/addon/loco-automatic-translate-premium-license-key/#pricing" target="_blank" style="color:red;font-weight:bold;font-size:0.9em;" title="Only For Pro Users">PRO Only</a></span>';
         
          gHtml=proLbl+' ';
          mHtml=proLbl+' ';
@@ -1409,7 +1380,7 @@ if(ATLT["api_key"]["ibmApiKey"]=="" ||  ATLT["info"]["ibm_url"]==""){
     plainStringLbl='Translate Plain Text Strings';
     }
 
-    if( ATLT["api_key"]["yApiKey"]!="" || ATLT["api_key"]["gApiKey"]!="" || ATLT["api_key"]["mApiKey"]!="" )
+    if( ATLT["api_key"]["yApiKey"]!="" || ATLT["api_key"]["gApiKey"]!="" || ATLT["api_key"]["mApiKey"]!="" || ATLT["api_key"]["ibmApiKey"]!="")
     {
      submitBtn='<input type="submit" class="button has-icon icon-translate" value="Start Translation"  id="cool-auto-translate-start">';
     }else{
@@ -1417,14 +1388,22 @@ if(ATLT["api_key"]["ibmApiKey"]=="" ||  ATLT["info"]["ibm_url"]==""){
 
     }
     let settingsHTML=`<div class="atlt-settings">
+    <strong class="atlt-heading" style="margin-bottom:10px;display:inline-block;">Translate Using Google Page Translate Button<br/>(No API Key Required + Unlimited Translations!)</strong>
+    <div class="inputGroup">
+    <button id="atlt_gtranslate_btn" disabled="true" class="notranslate button button-primary">Google Translate</button>
+    <br/><img src="${gtPreviewImg}" alt="google translate widget preview"><br/>
+    ${proLbl}
+    ✅ Available Inside Pro Version 1.1<br/><span style="font-size:11px;font-weight:bold;">(Release date:- 27 June, 2020)</span>
+    </div>
+    <hr/>
+    <div class="atlt-settings">
     <form id="atlt-settings-form" method="post" action="#">
-    <strong class="atlt-heading">Select Translation API</strong>
+    <strong class="atlt-heading" style="margin:15px 0 10px;display:inline-block;">Translate Using A Translate API</strong>
     <div class="inputGroup">
     <input class="inputEle" type="radio" id="ibm_api" 
     ${iChecked}    ${ifieldStatus} name="api_type" value="ibm">
     <label for="ibm_api">IBM Translate ${iHtml}</label>
     </div>
-
     <div class="inputGroup">
     <input class="inputEle" type="radio" id="yandex_api" 
     ${yChecked}    ${yfieldStatus} name="api_type" value="yandex">
@@ -1441,22 +1420,8 @@ if(ATLT["api_key"]["ibmApiKey"]=="" ||  ATLT["info"]["ibm_url"]==""){
      name="api_type" value="microsoft"  ${mfieldStatus}>
     <label for="microsoft_api">Microsoft Translator ${mHtml}</label>
     <br/>
-    <small style="display:inline-block;margin-left:24px;margin-top:8px;font-weight:bold;">(<a href="https://locotranslate.com/supported-languages/" target="_blank">View all supported languages list</a>)</small>
+    <small style="display:inline-block;margin-left:24px;margin-top:8px;font-weight:bold;">(<a href="https://locoaddon.com/supported-languages/" target="_blank">View all supported languages list</a>)</small>
     </div>
-    <br/>
-    <strong class="atlt-heading">Select Content Type</strong>
-    <div class="inputGroup">
-    <input class="inputEle" type="radio" id="typeplain" checked="true" name="translationtype" value="plain">
-    <label for="typeplain">${plainStringLbl}</label>
-    </div>
-    <div id="typehtmlWrapper" class="inputGroup  ${contCls}">
-    <input class="inputEle" type="radio" id="typehtml" name="translationtype" value="html" ${hfieldStatus}>
-    <label for="typehtml">Translate HTML Strings (Supported by Yandex API v1) ${proLbl}
-    </label>
-    </br>
-    <small style="display:inline-block;margin-left:24px;margin-top:8px;font-weight:bold;">(<a href="https://locotranslate.com/html-translation-languages-list/" target="_blank">List of languages with HTML support</a>)</small>
-    </div>
-   
     <br/>
     <fieldset>
     ${submitBtn}
