@@ -575,6 +575,9 @@ if( !class_exists( 'Settings_Panel' ) ){
             if( isset( $ibm_api_key ) && !empty( $ibm_api_key ) ){
                 return;
             }
+            if(Helpers::userType()=="pro"){
+                return;
+            }
             // Show API message only in translation editor page
             if( isset($_REQUEST['action']) && $_REQUEST['action'] == 'file-edit' ){
                 $plugin_info = get_plugin_data( ATLT_FILE , true, true );

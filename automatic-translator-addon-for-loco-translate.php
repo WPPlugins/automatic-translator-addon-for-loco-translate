@@ -2,7 +2,7 @@
 /*
 Plugin Name:Automatic Translate Addon For Loco Translate
 Description:Auto language translator add-on for Loco Translate official plugin version 2.3.3 or lower to translate plugins and themes translation files into any language via fully automatic machine translations via IBM Watson Translate API.
-Version:1.9
+Version:1.9.1
 License:GPL2
 Text Domain:loco-translate-addon
 Domain Path:languages
@@ -23,7 +23,7 @@ if (!defined('ABSPATH')) {
 define('ATLT_FILE', __FILE__);
 define('ATLT_URL', plugin_dir_url(ATLT_FILE));
 define('ATLT_PATH', plugin_dir_path(ATLT_FILE));
-define('ATLT_VERSION', '1.9');
+define('ATLT_VERSION', '1.9.1');
 
 class LocoAutoTranslate
 {

@@ -36,6 +36,7 @@ if (!class_exists('ALTLReviewNotice')) {
         if( !current_user_can( 'update_plugins' ) ){
             return;
          }
+      
          // get installation dates and rated settings
          $installation_date = get_option( 'atlt-installDate' );
          $alreadyRated =get_option( 'atlt-already-rated' )!=false?get_option( 'atlt-already-rated'):"no";
@@ -53,7 +54,7 @@ if (!class_exists('ALTLReviewNotice')) {
             // check if installation days is greator then week
 			if (isset($diff_days) && $diff_days>=3) {
                 echo $this->atlt_create_notice_content();
-             }
+            }
        }  
 
        // generated review notice HTML
