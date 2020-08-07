@@ -11,7 +11,7 @@ if (!class_exists('ALTLReviewNotice')) {
          
             if(is_admin()){
                 add_action( 'admin_notices',array($this,'atlt_admin_notice_for_reviews'));
-                add_action( 'admin_print_scripts', array($this, 'atlt_load_script' ) );
+               add_action( 'admin_print_scripts', array($this, 'atlt_load_script' ) );
                 add_action( 'wp_ajax_atlt_dismiss_notice',array($this,'atlt_dismiss_review_notice' ) );
             }
         }

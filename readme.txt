@@ -1,33 +1,34 @@
-﻿=== Automatic Translate Addon For Loco Translate 2.3.3 ===
+﻿=== Automatic Translate Addon For Loco Translate ===
 Contributors: narinder-singh, satindersingh
 Donate link: https://paypal.me/CoolPlugins/10USD/
-Tags: translate, translation, translator, localization, language, translations, loco, loco translate, loco addon, google translate
+Tags: translate, translation, translator, localization, language, translations, loco, loco translate, loco addon, google translate, deepl
 Requires at least: 4.5
-Tested up to: 5.4.2
+Tested up to: 5.5
 Requires PHP: 5.6
 Stable tag: trunk
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-Automatic language translator add-on for Loco Translate plugin(version 2.3.3) to translate WordPress plugins and themes translation / PO files automatically.
+Automatic language translator add-on for Loco Translate official plugin to translate WordPress plugins and themes translation / PO files automatically.
 
 == Description ==
 
-> **Important Notice:-** This addon is only compatible with Loco Translate official plugin version 2.3.3 or lower. If you are using Loco Translate(2.4.0+) then you can rollback your Loco Translate official plugin to version 2.3.3 to use this addon.
+> **Important Notice:-** This addon is only compatible with Loco Translate official plugin latest version(2.4.0 or upper). If you are using Loco Translate older version then update it to latest version to use this addon.
 
 ### 🐦 Automatic Machine Translator Addon For Loco
 
-Install this plugin along with the famous **[Loco Translate](https://wordpress.org/plugins/loco-translate/)**(< 2.4.0) plugin (**1,000,000+ Active Installations**) and automatically machine translate any WordPress plugin or theme translation files into any language.
+Install this plugin along with the famous **[Loco Translate](https://wordpress.org/plugins/loco-translate/)**(2.4.0+) plugin (**1,000,000+ Active Installations**) and automatically machine translate any WordPress plugin or theme translation files into any language.
 
-### 🤖 Translation APIs
+### 🤖 No Translate API Required! + Unlimited Translations!
 
-* Free version provides support for **[IBM Watson Translator API](https://www.ibm.com/watson/services/language-translator/)**. You need to register at [IBM Cloud](https://cloud.ibm.com/registration/) to grab an API key, currently IBM Watson is providing **1,000,000 characters** translations free of cost every month.
-* Pro version provides support for Microsoft and Google Translate APIs. You can also **translate unlimited characters free of cost without any API key** by using Google Page Translate Button inside pro addon.
+* Yes, it's true, there is no requirement to use any translate API key to use this addon for automatic translations, just install it and translate unlimited characters with one click.
+* Free version of this addon supports **[Yandex Page Translate Widget](https://translate.yandex.com/developers/website-widget)**. By using this translate widget you can unlimited translate any plugin or theme translatable plain text strings.
+* Pro version provides support for Google Translate widget and DeepL Doc Translator. You can also use them without any API key unlimited times. DeepL Translate is better than Google, Yandex or any other machine translation service provider - **[read review by TechCrunch](https://techcrunch.com/2017/08/29/deepl-schools-other-online-translators-with-clever-machine-learning/)**
 
 ### ⚡ Loco Addon Features
 
 * One-click translate any plugin or theme all translatable strings. It will only translate plain text strings means if a string will contain HTML or special character then it will skipped from automatic translations.
-* You can automatic translate nearly **1,000,000 characters** free of cost every month using IBM Watson Translator API. You need to register at [IBM Cloud](https://cloud.ibm.com/registration/) to grab an API key, currently IBM Watson is providing **1,000,000 characters** translations free of cost every month but if you exceed this limit or they stop providing it free then you need to pay to IBM Watson for automatic translations.
+* You can automatic translate **unlimited characters** free of cost without any API key. You just need to install this addon and click on translate button to translate any plugin or theme strings.
 * After auto translations, you can manually edit any machine translated string inside Loco build-in editor.
 
 > “If you spend too much time thinking about a thing, you'll never get it done. Stop wasting time, complete work smartly & quickly!”
@@ -36,37 +37,35 @@ Install this plugin along with the famous **[Loco Translate](https://wordpress.o
 
 **Free License**
 
-* ✅ **IBM Watson Translator API Support:** Available
-* ❌ **Google Translate API Support:** Not Available
-* ❌ **Microsoft Translator API Support:** Not Available
-* ❌ **Unlimited Free Translations Without Any API:** Not Available
+* ✅ **Yandex Translate Widget Support:** Available
+* ✅ **Unlimited Free Translations:** Available (Only via Yandex)
+* ✅ **API Key Required:** Not Required (Yandex Widget Support)
+* ❌ **Google Translate Widget Support:** Not Available
+* ❌ **DeepL Doc Translator Support:** Not Available
 * ❌ **Reset Translations:** Not Available
 * ❌ **Premium Support:** Not Available
 
 **Premium License**
 
-* ✅ **IBM Watson Translator API Support:** Available
-* ✅ **Google Translate API Support:** Available
-* ✅ **Microsoft Translator API Support:** Available
-* ✅ **Unlimited Free Translations Without Any API:** Available
-(Using Google Page Translate Button script)
+* ✅ **Yandex Translate Widget Support:** Available
+* ✅ **Unlimited Free Translations:** Available
+(Via Yandex, Google & DeepL)
+* ✅ **API Key Required:** Not Required
+(Yandex, Google & DeepL Support)
+* ✅ **Google Translate Widget Support:** Available
+* ✅ **DeepL Doc Translator Support:** Available
 * ✅ **Reset Translations:** Available
 * ✅ **Premium Support:** Quick Email Support
 (contact@coolplugins.net -**Support time:- 24-48 hours**)
 * **Buy Premium License:** [$18 - $88 🛒](https://locoaddon.com/addon/loco-automatic-translate-premium-license-key/#pricing)
 
-**❗ Important Notice:** This addon only provides settings to use third party translation APIs, it do not provide any translation service or any free translations. All free translation characters usage limit provided by third party translation API providers. You need to register on API provider platform(Google, Microsoft or IBM) to grab its API key that you can enter inside plugin settings panel for automatic translations. Any API provider can stop providing translation API or free usage limit anytime in future, in that case plugin will not support that API provider.
-
-But now **premium version of this addon also supports unlimited translations without any API key** by using Google Page Translate Button. So no need to worry about any free translation limit or API key inside PRO version, you can do unlimited translations. - **[BUY PRO 🛒](https://locoaddon.com/addon/loco-automatic-translate-premium-license-key/#pricing)**
+**❗ Important Notice:** This addon only provides settings to use third party auto-translation widgets and services(Yandex, Google, DeepL etc.), it does not provide any translation service. So we don't guarantee 100% correctness, please check all translated text carefully before making it live on your production site. If any auto-translate provider stops providing auto-translation widget or service in future, in that case plugin will not support that translation provider.
 
 **🎬 Unlimited Translations(no API) - Pro Version Video**
 
 https://youtu.be/RkVwHB3hppo
 
 > “Many people make the mistake of saving money by wasting time.”
-
-
-https://www.youtube.com/watch?v=VxCZmw2QEpU&feature=youtu.be
 
 ### 😎 Who's Behind
 
@@ -83,9 +82,17 @@ We(**CoolPlugins.net**) only manage [locoaddon.com](https://locoaddon.com) (**ad
 
 ### ✍ Special THANKS!
 
-Special thanks to famous **[Loco Translate](https://wordpress.org/plugins/loco-translate/)** plugin author **Tim Whitlock** for creating an awesome plugin for translations, we have forked some js files from main Loco Translate plugin to create this addon and also thanks to IBM Watson for providing free translate API.
+Special thanks to famous **[Loco Translate](https://wordpress.org/plugins/loco-translate/)** plugin author **Tim Whitlock** for creating an awesome plugin for translations, we have forked some js files from main Loco Translate plugin to create this addon and also thanks to Yandex for providing a translate widget for websites.
 
-All automatic translations will machine translations, powered by third party translate api providers(Google, Microsoft or IBM Watson), so we don't guarantee 100% correctness, please check all translated text carefully before making it live on your production site.
+All automatic translations will machine translations, powered by third party auto-translate providers(Google, Yandex or DeepL), so we don't guarantee 100% correctness, please check all translated text carefully before making it live on your production site.
+
+### 🌴 Important Links & Information
+
+* [Yandex Translate Terms](https://yandex.com/legal/translate_termsofuse/)
+* [Yandex Privacy Policy](https://yandex.com/legal/confidential/)
+* [Google Translate Data Usage Policy](https://cloud.google.com/translate/data-usage)
+* [DeepL Privacy Policy](https://www.deepl.com/en/privacy/)
+* **DeepL Translate Supports 12 languages**:- English, German, French, Spanish, Portuguese, Portuguese (Brazilian), Italian, Dutch, Polish, Russian, Japanese & Chinese (simplified)
 [](http://coderisk.com/wp/plugin/automatic-translator-addon-for-loco-translate/RIPS-FN0AdXlllg)
 
 == Installation ==
@@ -94,46 +101,57 @@ All automatic translations will machine translations, powered by third party tra
 
 2. Activate the plugin through **Plugins >> Installed Plugin** menu in WordPress
 
-3. After plugin activation you need to insert IBM Watson API key inside **Loco Translate >> Auto Translator Addon - Settings**. You can grab a free api key by following these steps:- [https://locoaddon.com/how-to-generate-ibm-watson-translator-api-key/](https://locoaddon.com/how-to-generate-ibm-watson-translator-api-key/)
+4. Now edit any plugin or theme language file using Loco build-in editor, you will find an auto translator button at top to quickly translate all translatable strings with one-click using Yandex Translate Widget.
 
-4. While editing any plugin or theme language file using Loco build-in editor, you will find an auto translator button at top to quickly translate all translatable strings with one-click.
-
-5. If you want to use Google Translate API or Microsoft Translator API then you need to purchase [premium license key](https://locoaddon.com/addon/loco-automatic-translate-premium-license-key/). Pro version also supports unlimited free translations using Google Page Translate Button script.
+5. If you want to use Google Translate Widget or DeepL Doc Translator then you need to purchase [premium license key](https://locoaddon.com/addon/loco-automatic-translate-premium-license-key/). Pro version also provides better translations using DeepL and Google advanced machine translation technology.
 
 == Frequently Asked Questions ==
 
-= ❔ How it works? =
-This plugin works as an addon for **Loco Translate** official plugin. First you need to install and activate free version of "Loco Translate" then install this addon and use one-click machine translations (supported by IBM Watson Translator API).
+= How it works❔ =
+This plugin works as an addon for **Loco Translate** official plugin. First you need to install and activate free version of "Loco Translate" then install this addon and use one-click machine translations (supported by Yandex Translate Widget).
 
-= ❔ Are you using any language translation API? =
-Free license users can use - **[IBM Watson Translator API](https://www.ibm.com/in-en/cloud/watson-language-translator/)**, you can read more about its pricing terms to use at here - https://www.ibm.com/cloud/watson-language-translator/pricing You can get free API key by following these steps - [Click Here](https://locoaddon.com/how-to-generate-ibm-watson-translator-api-key/)
+= Are you using any language translation API❔ =
+No, there is no requirement of any translate API key to use this plugin free or pro version. It uses free page translate widgets and services for unlimited automatic translations.
 
-But if you are using a premium license then you can also use Google Translate API and Microsoft Translator API. Pro version also supports unlimited free translations using Google Page Translate Button script.
+Free license users can use **[Yandex Translate Widget](https://translate.yandex.com/developers/website-widget)** but if you are using a premium license then you can also use **Google Translate Widget** and **DeepL Doc Translator**.
 
-= ❔ Is there any translation limit? =
-**Free license** users:- can translate **1,000,000 characters** per month free of cost by using IBM Watson translator api. You need to register at [IBM Cloud](https://cloud.ibm.com/registration/) to grab an API key, currently IBM Watson is providing **1,000,000 characters** translations free of cost every month.
-No support available for Google or Microsoft Translator API for free users.
+= Is there any translation limit❔ =
+There is no limit. Yes, you can translate unlimited characters without any API key.
 
-**Premium license** users:- can also use Google & Microsoft translate apis.
+**Free license** users:- can translate unlimited characters only via Yandex Page Translate Widget.
 
-* Google Translate API provides free 500,000 char / month for translations.
-* Microsoft Translator API provides free 2,000,000 char / month for translations.
-* Pro version also supports **unlimited free translations without any API key** using Google Page Translate Button script.
+**Premium license** users:- can also use Google Page Translate Widget & DeepL Doc Translator for unlimited translations.
 
-> This addon only provides settings to use third party translation APIs, it do not provide any translation service or any free translation. All free translation characters usage limit provided by third party translation API providers. You need to register on API provider platform(Google, Microsoft or IBM) to grab its API key that you can enter inside plugin setting panel for automatic translations. Any API provider can stop providing translation API or free usage limit anytime in future, in that case plugin will not support that API provider.
+> This addon only provides an interface to use third party translation widgets and services, it do not provide any translation service. Any auto-translate provider can stop providing free translation widget or service anytime in future, in that case plugin will not support that auto-translate provider.
 
 == Screenshots ==
 
-1. Translate Using IBM Watson Translate API
-2. Automatic Translate Addon For Loco Translate Settings
+1. Automatic Translate (No API Required)
+2. Translate Using Yandex Translate Widget
 3. Free License v/s Premium License
-4. Free Translation Limit by API Providers
+4. DeepL Doc Translator (Premium)
+5. Premium License Pricing 
 
 == Changelog ==
+
+<strong>Version 2.0 | 31 JULY 2020</strong>
+<pre>
+Improved: Addon is now compatible with Loco Translate latest version (2.4.0 +)
+Added: Yandex Page Translate Widget (unlimited translations without API)
+Removed: API settings panel (now you can use plugin without API key)
+Removed: IBM watson translator support
+Removed: Loco Translate Older version notices
+Removed: Test API settings
+Removed: All API's 
+Improved: code improvements
+Updated: Major JS changes
+</pre>
+
 <strong>Version 1.9.1 | 9 JULY 2020</strong>
 <pre>
 Fixed:Minor notice change
 </pre>
+
 <strong>Version 1.9 | 23 JUN 2020</strong>
 <pre>
 Fixed: 404 not found bug with IBM translate.

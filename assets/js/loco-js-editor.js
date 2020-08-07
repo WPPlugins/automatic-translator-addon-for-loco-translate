@@ -1,32 +1,25 @@
-
 /**
  * Script for PO file editor pages
  */
 !function( window, $ ){
-    var TotalCharacters=0;
-    var HtmlStrings = 0;
-    var requestChars=0;
-  
-  // ES6 Modules or TypeScript
-    let event = document.createEvent('event');
-    event.initEvent('atlt_run_translation');
-    createSettingsPopup();
- $('#atlt-dialog .atlt-ok.button').on('click',function(){
-        // hide dialog container by finding main parent DOM
-        localStorage.removeItem('unSavedString');
-        $("#atlt-dialog").parent('.ui-dialog').hide();
-    });
+   
     var loco = window.locoScope,
-        conf = window.locoConf,
+        conf = window.conf,
+        fileRefs = loco.po.ref.init(loco,conf),
+        
         syncParams = null,
         saveParams = null,
+        ajaxUpload = conf.multipart,
+        
         // UI translation
         translator = loco.l10n,
         sprintf = loco.string.sprintf,
+
         // PO file data
         locale = conf.locale,
         messages = loco.po.init( locale ).wrap( conf.powrap ),
         template = ! locale,
+        
         // form containing action buttons
         elForm = document.getElementById('loco-actions'),
         filePath = conf.popath,
@@ -39,13 +32,29 @@
         // prevent all write operations if readonly mode
         readonly = conf.readonly,
         editable = ! readonly,
+        
         // Editor components
         editor,
         saveButton,
-        innerDiv = document.getElementById('loco-editor-inner');
+        innerDiv = document.getElementById('loco-editor-inner'),
+        
+        // validation and suggestions
+        translationClients,
+        translationApiKeys = conf.apis || [],
+        suggestionCache = {},
+    
+        // modal windows
+        $suggestModal,
+        $translateModal;
 
-     
-    /** 
+    // warn if ajax uploads are enabled but not supported
+    if( ajaxUpload && ! ( window.FormData && window.Blob ) ){
+        ajaxUpload = false;
+        loco.notices.warn("Your browser doesn't support Ajax file uploads. Falling back to standard postdata");
+    }
+    
+
+    /**
      * 
      */
     function doSyncAction( callback ){
@@ -97,6 +106,8 @@
         loco.ajax.post( 'sync', syncParams, onSuccess, callback );
     }
 
+
+
     function debugMerge( console, result ){
          var i = -1, t = result.add.length;
          while( ++i < t ){
@@ -108,32 +119,372 @@
          }
     }
 
+
+
+    // API client getters
+    function createTranslationClients() {
+        var i = -1, info, clients = [], keys = translationApiKeys, num = keys.length;
+        while( ++i < num ){
+            try {
+                info = keys[i];
+                clients.push( loco.apis.create(info) );
+            }
+            catch( Er ){
+                loco.notices.error( String(Er) );
+            }
+        }
+        return clients;
+    }
+    
+    function getTranslationClients(){
+        return translationClients || ( translationClients = createTranslationClients() );
+    }
+    
+    function getTranslationClient(id){
+        // not indexed as object, annoyingly.
+        var client, clients = getTranslationClients(), num = clients.length, i = -1;
+        while( ++i < num ){
+            client = clients[i];
+            if( client.getId() === id ){
+                return client;
+            }
+        }
+        loco.notices.error('No '+id+' client');
+    }
+    
+    
+    // Calling external translation providers
+    
+    function onHintEvent( /*event*/ ){
+        translationApiKeys.length ? loadSuggestions() : loadUnconfiguredApis();
+    }
+    
+    
+    function getTranslationModal(){
+        if( ! $translateModal ){
+            $translateModal = $('#loco-auto');
+            // http://api.jqueryui.com/dialog/
+            $translateModal.dialog({
+                dialogClass: 'loco-modal',
+                appendTo: '#loco.wrap',
+                title: $translateModal.attr('title'),
+                modal: true,
+                closeOnEscape: true,
+                resizable: false,
+                position: { my: "top", at: "top", of: '#loco-content' }
+            } );
+        }
+        return $translateModal;
+    }
+    
+    
+
+    function loadUnconfiguredApis(){
+        getTranslationModal().dialog('open');
+    }
+    
+    
+    function initAutoTranslate(){
+        var job,
+            credit,
+            translated = 0,
+            t = translator,
+            flagFuzzy = false,
+            $modal = getTranslationModal().dialog('open'),
+            $form = $modal.find('form'),
+            $butt = $form.find('button.button-primary'),
+            $stat = $('#loco-job-progress')
+        ;
+        function enable(){
+            $butt[0].disabled = false;
+        }
+        function disable(){
+            $butt[0].disabled = true;
+        }
+        function think(){
+            $butt.addClass('loco-loading');
+        }
+        function unthink(){
+            $butt.removeClass('loco-loading');
+        }
+        function showStatus( message ){
+            $stat.text(message);
+        }
+        // calculate job with current spec. not async. should be fast
+        function refreshJob( elForm ){
+            var apiId = $(elForm['api']).val(),
+                client = getTranslationClient(apiId),
+                overwrite = elForm['existing'].checked
+            ;
+            showStatus('Calculating....'); // <- won't render sync!
+            job = client.createJob();
+            job.init( messages, overwrite );
+            credit = client.toString();
+            showStatus(
+                sprintf( t._('%s unique source strings.'), job.length.format(0) )+' '+
+                // translators: characters meaning individual unicode characters of source text
+                sprintf( t._('%s characters will be sent for translation.'), job.chars.format(0) ) 
+            );
+            // job ready for dispatch. 
+            job.length ? enable() : disable();
+        }
+        // refresh job if specification changes
+        function onJobChange( event ){
+            var elField = event.target, f = elField.name;
+            if( 'api' === f || 'existing' === f ){
+                refreshJob(elField.form);
+            }
+            return true;
+        }
+        // dispatch job if form submitted
+        function onJobDispatch( event ){
+            event.preventDefault();
+            think();
+            disable();
+            onProgress(0);
+            flagFuzzy = event.target['fuzzy'].checked;
+            job.dispatch().done(onJobComplete).each(onEachTranslatedMessage).prog(onProgress);
+        }
+        function onEachTranslatedMessage(message){
+            if( job ){
+                flagFuzzy && message.fuzzy(0,true);
+                editor.pasteMessage(message);
+                if( message === editor.active ){
+                    editor.setStatus(message);
+                }
+                editor.unsave(message,0);
+                translated++;
+            }
+        }
+        // can't redraw translated count between messages, but can between batches!
+        function onProgress(didBatches,numBatches){
+            var percent = numBatches ? 100*didBatches/numBatches : 0;
+            // translators: %s%% is a percentage, e.g. 50%
+            showStatus( sprintf( t._('Translation progress %s%%'),percent.format(0)) );
+        }
+        function onJobComplete(){
+            unthink();
+            if( job ){
+                var remaining = job.length - translated;
+                if( remaining > 0 ) {
+                    translated && loco.notices.warn( sprintf( t._('Translation job aborted with %s strings remaining'),remaining.format(0) ) );
+                }
+                if( translated > 0 ){
+                    loco.notices.success( sprintf(t._('%s strings translated via '+credit), translated.format(0) ) ).stick();
+                    // update stats and reindex 
+                    updateStatus();
+                    editor.rebuildSearch();
+                }
+                job = null;
+                editor.fire('poAbort'); // <- hack allows re-enable of Auto buttons.
+            }
+            // close and destroy modal without recursion
+            if( $modal ){
+                $modal.off('dialogclose').dialog('close');
+                $modal = null;
+             }
+        }
+        // destructor
+        function onCloseModal(){
+            job.abort();
+            $modal = null;
+            onJobComplete();
+        }
+        // clean UI for new run
+        unthink();
+        disable();
+        // initialize default job and listen for changes to spec
+        $form.off('submit change')
+        refreshJob( $form[0] );
+        $form.on('change',onJobChange).on('submit',onJobDispatch);
+        $modal.off('dialogclose').on('dialogclose',onCloseModal)
+    }
+
+
+
+    function loadSuggestions(){
+        var t = translator,
+            message = editor.current(),
+            index = editor.getTargetOffset(),
+            source = message && message.source(null,index),
+            langAtts = 'lang="'+String(locale)+'" dir="'+(locale.isRTL()?'RTL':'LTR')+'"'
+        ;
+        if( source ){
+            function createSuggestionClosure( source, target ){
+                return function(event){
+                    event.preventDefault();
+                    event.stopPropagation();
+                    destroyScope();
+                 
+                    // use this translation.
+                    var message = editor.current(), index = editor.getTargetOffset();
+                    if( message && message.source(null,index) === source ){
+                        message.translate(target,index);
+                        editor.focus().reloadMessage(message)
+                        // editor.fuzzy(true,message,index); // TODO make optional
+                    }
+                    else {
+                        loco.notices.warn('Source changed since suggestion');
+                    }
+                }
+            }
+            function completeSuggestion( source, target, locale, client ){
+                var id = client.getId(), href = client.getUrl(), name = String(client), $div = placeholders && placeholders[id];
+                $div && $div.replaceWith( $('<div class="loco-api loco-api-'+id+'"></div>')
+                    .append( $('<a class="loco-api-credit" target="_blank"></a>').attr('href',href).text(name) )
+                    .append( $('<blockquote '+langAtts+'></blockquote>').text(target||'[FAILED]') )
+                    .append( $('<button class="button button-primary"></button>').text(t._('Use this translation')).on('click',createSuggestionClosure(source,target)) )
+                );
+                // adjust position after each write
+                $modal.dialog('option','position', { my: "center", at: "center", of: window });
+                // are we done?
+                if( ++loaded === length ){
+                    $modal && $modal.dialog('option','title', t._('Suggested translations')+' — '+locale.label );
+                }
+            }
+            function initSuggestion( client ){
+                var $div = $('<div class="loco-api loco-api-loading"></div>').text('Calling '+client+' ...');
+                placeholders[ client.getId() ] = $div;
+                return $div;
+            }
+            function destroyScope( closeEvent ){
+                if( $modal && null == closeEvent ) {
+                    $modal.dialog('close');
+                }
+                $modal = null;
+                placeholders = null;
+                // TODO abort existing requests not yet returned
+            }
+            // closure ensures client that made call is available
+            function createCallbackClosure( client ){
+                return function( source, target, locale ){
+                    cached[ client.getId() ] = target;
+                    completeSuggestion(source, target, locale, client );
+                }
+            }
+            // http://api.jqueryui.com/dialog/
+            function getModal(){
+                return $suggestModal || ( $suggestModal = $('<div id="loco-hint"></div>').dialog( {
+                    dialogClass   : 'loco-modal',
+                    modal         : true,
+                    autoOpen      : false,
+                    closeOnEscape : true,
+                    resizable     : false,
+                    minHeight     : 400
+                } ) );
+            }
+            // open modal for loading suggestions, starting with source
+            var $modal = getModal().html('').append( $('<div class="loco-api"><p>Source text:</p></div>').append( $('<blockquote lang="en"></blockquote>').text(source) ) )
+                .dialog('option','title', t._('Loading suggestions')+'...' )
+                .off('dialogclose').on('dialogclose',destroyScope)
+                .dialog('open')
+            ;
+            // show existing translation if there is one
+            var target = message.translation(index);
+            if( target ){
+                $('<div class="loco-api"><p>Current translation:</p></div>')
+                    .append( $('<blockquote '+langAtts+'></blockquote>').text(target) )
+                    .append( $('<button class="button"></button>').text(t._('Keep this translation')).on('click',function(event){
+                        event.preventDefault();
+                        destroyScope();
+                    }) )
+                    .appendTo($modal)
+                ;
+            }
+            // request translation from each api in *parallel* browser should handle queueing if required
+            var client, clientId, clients = getTranslationClients(), length = clients.length, i = -1,
+                cached = suggestionCache[source] || ( suggestionCache[source] = {} ),
+                placeholders = {},
+                loaded = 0
+            ;
+            while( ++i < length ){
+                client = clients[i];
+                $modal.append( initSuggestion(client) );
+                // setTimeout( completeSuggestion, fakeDelay*(i+1), source,source,locale,client);
+                clientId = client.getId();
+                if( cached[clientId] ){
+                    completeSuggestion(source,cached[clientId],locale,client);
+                }
+                else {
+                    client.translate( source, locale, createCallbackClosure(client) );
+                }
+            }
+        }
+    }
+
+
+    /**
+     * Capture clicks on file references
+     */
+    function onMetaClick( event, target ){
+        function tryTag( node, name ){
+            if( node.tagName === name ){
+                return node;
+            }
+            return node.getElementsByTagName(name)[0];
+        }
+        var codeEl = tryTag(target,'CODE');
+        if( codeEl ){
+            fileRefs.load( codeEl.textContent );
+        } 
+    }
+
+
+    /**
+     * @param params {Object}
+     * @return FormData
+     */
+    function initMultiPart( params ){
+        var p, data = new FormData;
+        for( p in params ){
+            if( params.hasOwnProperty(p) ) {
+                data.append(p, params[p]);
+            }
+        }
+        return data;
+    }
+
+
     /**
      * Post full editor contents to "posave" endpoint
      */    
     function doSaveAction( callback ){
+       
         function onSuccess( result ){
             callback && callback();
             editor.save( true );
             // Update saved time update
             $('#loco-po-modified').text( result.datetime||'[datetime error]' );
         }
-        saveParams.locale = String( messages.locale() || '' );
+        var postData = $.extend( {locale:String(messages.locale()||'')}, saveParams||{} );
         if( fsConnect ){
-            fsConnect.applyCreds( saveParams );
+            fsConnect.applyCreds(postData);
         }
-        // adding PO source last for easier debugging in network inspector
-        saveParams.data = String( messages );
-        loco.ajax.post( 'save', saveParams, onSuccess, callback );
+        // submit PO as concrete file if configured
+        if( ajaxUpload ){
+            postData = initMultiPart(postData);
+            postData.append('po', new Blob([String(messages)],{type:'application/x-gettext'}), String(postData.path).split('/').pop()||'untitled.po' );
+        }
+        else {
+            postData.data = String(messages);
+        }
+        loco.ajax.post( 'save', postData, onSuccess, callback );
     }
+    
+
     function saveIfDirty(){
         editor.dirty && doSaveAction();
     }
+    
+    
+
     function onUnloadWarning(){
         // Translators: Warning appears when user tries to refresh or navigate away when editor work is unsaved
         return translator._("Your changes will be lost if you continue without saving");
     }
     
+
+
     function registerSaveButton( button ){
         saveButton = button;
         // enables and disable according to save/unsave events
@@ -147,7 +498,7 @@
                 $(button).removeClass( 'button-primary loco-flagged' );
             } )
         ;
-        function disable(){ 
+        function disable(){
             button.disabled = true;
         }
         function enable(){
@@ -167,15 +518,14 @@
             event.preventDefault();
             think();
             doSaveAction( unthink );
-            setTimeout(function() {
-                location.reload();
-               },3500);
             return false;
         } );
         return true;
     };
     
-  function registerSyncButton( button ){
+    
+    
+    function registerSyncButton( button ){
         var project = conf.project;
         if( project ){
             function disable(){
@@ -223,7 +573,36 @@
         return true;
     }
     
-function registerFuzzyButton( button ){
+    
+    function registerAutoTranslateButton( button ){
+        function disable(){
+            button.disabled = true;
+        }
+        function enable(){
+            button.disabled = false;
+        }
+        // like Sync, only allow processing when file is saved
+        editor
+            .on('poUnsaved', function(){
+                disable();
+            } )
+            .on('poSave poAbort', function(){
+                enable();
+            } )
+        ;
+        // click opens modal unless open already
+        $(button).click( function( event ){
+            event.preventDefault();
+            initAutoTranslate();
+            return false;
+        } );
+        enable();
+        return true;
+    }
+    
+
+
+    /*function registerFuzzyButton( button ){
         var toggled = false, 
             enabled = false
         ;
@@ -261,9 +640,11 @@ function registerFuzzyButton( button ){
             return false;
         } );
         return true;
-    };
+    };*/
 
- function registerRevertButton( button ){
+
+
+    function registerRevertButton( button ){
         // No need for revert when document is saved
         editor
             .on('poUnsaved', function(){
@@ -282,6 +663,8 @@ function registerFuzzyButton( button ){
         return true;
     };
 
+
+
     function registerInvisiblesButton( button ){
         var $button = $(button);
         button.disabled = false;
@@ -297,19 +680,23 @@ function registerFuzzyButton( button ){
         return true;
     }
 
+
+
     function registerCodeviewButton( button ){
          var $button = $(button);
          button.disabled = false;
          $button.click( function(event){
             event.preventDefault();
             var state = ! editor.getMono();
-            editor.setMono( state );
             $button[ state ? 'addClass' : 'removeClass' ]('inverted');
+            editor.setMono(state);
             return false;
         } );
         locoScope.tooltip.init($button);
         return true;
     };
+
+
 
     function registerAddButton( button ){
         button.disabled = false;
@@ -328,6 +715,8 @@ function registerFuzzyButton( button ){
         return true;
     };
 
+
+
     function registerDelButton( button ){
         button.disabled = false;
         $(button).click( function(event){
@@ -337,6 +726,8 @@ function registerFuzzyButton( button ){
         } );
         return true;
     };
+
+
 
     function registerDownloadButton( button, id ){
         button.disabled = false;
@@ -362,10 +753,13 @@ function registerFuzzyButton( button ){
         return false;
     }
 
+
     /*/ dummy function for enabling buttons that do nothing (or do something inherently)
     function registerNoopButton( button ){
         return true;
     }*/
+    
+
     
     /**
      * Update status message above editor.
@@ -393,14 +787,9 @@ function registerFuzzyButton( button ){
             }
         }
         $('#loco-po-status').text( stext );
-        if( typeof window.locoEditorStats == 'undefined'){
-            window.locoEditorStats = {totalWords:stats.t, totalTranslated:stats.p} ;
-        }else{
-            window.locoEditorStats.totalWords = stats.t;
-            window.locoEditorStats.totalTranslated = stats.p;
-        }
-        
     }
+    
+    
     
     /**
      * Enable text filtering
@@ -428,7 +817,9 @@ function registerFuzzyButton( button ){
             } )
         ;
     }    
-     
+    
+    
+    
     // resize function fits editor to screen, accounting for headroom and touching bottom of screen.
     var resize = function(){
         function top( el, ancestor ){
@@ -464,10 +855,12 @@ function registerFuzzyButton( button ){
         .init( innerDiv )
         .localise( translator )
     ;
+
     loco.po.kbd
         .init( editor )
-        .add( 'save', saveIfDirty )
-        .enable('copy','clear','enter','next','prev','fuzzy','save','invis')
+        .add('save', saveIfDirty )
+        .add('hint', locale && editable && onHintEvent || noop )
+        .enable('copy','clear','enter','next','prev','fuzzy','save','invis','hint')
     ;
 
     // initialize toolbar button actions
@@ -479,7 +872,7 @@ function registerFuzzyButton( button ){
         // editor mode togglers
         invs: registerInvisiblesButton,
         code: registerCodeviewButton,
-        // downloads / post-throughs
+        // download buttons
         source: registerDownloadButton,
         binary: template ? null : registerDownloadButton
     };
@@ -490,8 +883,8 @@ function registerFuzzyButton( button ){
     }
     // PO only
     else {
-        buttons.fuzzy = registerFuzzyButton;
-    };
+        buttons.auto = registerAutoTranslateButton;
+    }
     $('#loco-toolbar').find('button').each( function(i,el){
         var id = el.getAttribute('data-loco'), register = buttons[id];
         register && register(el,id) || $(el).hide();
@@ -512,8 +905,10 @@ function registerFuzzyButton( button ){
             updateStatus();
             window.onbeforeunload = null;
         } )
-        .on( 'poUpdate', updateStatus );
-   
+        .on('poHint', onHintEvent )
+        .on('poUpdate', updateStatus )
+        .on('poMeta', onMetaClick )
+    ;
     
     // load raw message data
     messages.load( conf.podata );
@@ -522,7 +917,8 @@ function registerFuzzyButton( button ){
     editor.load( messages );
     
     // locale should be cast to full object once set in editor
-    if( locale = editor.targetLocale ){
+    locale = editor.targetLocale;
+    if( locale ){
         locale.isRTL() && $(innerDiv).addClass('trg-rtl');
     }
     // enable template mode when no target locale 
@@ -530,549 +926,237 @@ function registerFuzzyButton( button ){
         editor.unlock();
     }
 
+    // ok, editor ready
+    updateStatus();
+
+/*---------------------custom Code---------------*/
 
 /*
-|--------------------------------------------------------------------------
-|   Auto Translator Custom Code
-|--------------------------------------------------------------------------
+    since version 1.1
+    Google Translate Popup handlers
 */
-    //encode URL query string
-    function createEncodedString(allStringText){
-            const queryString=allStringText.map((item)=>{
-                 return "&text="+ encodeURIComponent(item.source);
-            }).join(",");
-            
-             return queryString;
-        } 
-    // validate key
-    function validLicenseKey(licenseKey){
-        if(licenseKey!=undefined && licenseKey.length>1){
-          let validKey=  validate_pattern(licenseKey);
-            if(validKey.length>1){
-            return licenseKey;
-            }
-        }else{
-            return false;
-        }
-      
-    }
 
-    // create Saved Time Message HTML
-    function savedTimeInfo(statsObj){
-        var info='';
-        if(statsObj!=undefined && statsObj['time_saved']!==undefined){
-                let timeSaved=statsObj['time_saved'];
-                let totalChars=statsObj['totalChars'];
-               var info =`<div class="saved_time_wrapper" style="margin:10px 0px">
-               <span style="border: 3px solid #14b75d;display: inline-block;padding: 3px;">
-               Wahooo! You have saved your 
-               <strong>${timeSaved}</strong> 
-               via auto translating  <strong>${totalChars}</strong>  
-               characters  using <strong> <br />
-               <a href="https://wordpress.org/support/plugin/automatic-translator-addon-for-loco-translate/reviews/#new-post" target="_new">
-               Loco Automatic Translate Addon</a></strong>
-               </span></div>`;
-            }
-    return info;
-    }
-    // validate pattern
-    function validate_pattern(str){
-        let m;
-        const regex = /^([A-Z0-9]{8})-([A-Z0-9]{8})-([A-Z0-9]{8})-([A-Z0-9]{8})$/gm;
-        let saveMatch=[];
-        while ((m = regex.exec(str)) !== null) {
-            // This is necessary to avoid infinite loops with zero-width matches
-            if (m.index === regex.lastIndex) {
-                regex.lastIndex++;
-            }
-            // The result can be accessed through the `m`-variable.
-            m.forEach((match, groupIndex) => {
-            saveMatch.push(match);
-            // console.log(`Found match, group ${groupIndex}: ${match}`);
-            });
-        }
-        return saveMatch;
-    }
-    function getTargetLang(){
-        return window.locoConf.locale.lang?window.locoConf.locale.lang:null;
-    }
-$(document).ready(function(){
-    if( template ){
-        return ; 
-     }
-    const locoRawData=conf.podata;
-    if(locoRawData!=undefined && locoRawData.length>0 ){
-        // called auto traslate button
-        addAutoTranslationBtn();
-    }
+newaddAutoTranslationBtn();
 
-    $(document).on("click", "#cool-auto-translate-btn", function() {
-         $('#atlt-dialog').dialog({width:440,height:500});
+
+ // integrates auto traslator button in editor
+ function newaddAutoTranslationBtn(){
+    if($("#loco-toolbar").find("#cool-auto-translate-btn").length>0){
+        $("#loco-toolbar").find("#cool-auto-translate-btn").remove();
+    }
+    const locoActions= $("#loco-toolbar").find("#loco-actions");
+    const otherBtn='<button class="button has-icon icon-warn" id="atlt_reset_all">Reset Translations</button></fieldset>';
+    const allTranslated='<fieldset><button id="cool-auto-translate-btn" class="button has-icon icon-translate" disabled>Translated</button></fieldset>';
+    const proActiveBtn='<fieldset><button id="cool-auto-translate-btn" class="button has-icon icon-translate">Auto Translate</button></fieldset>';
+    locoActions.append(proActiveBtn);
+  }
+
+  // open popup on autotranslate button click
+$("#cool-auto-translate-btn").on("click",function(){
+    createPopup();
     });
-    // main translate handler
-    $("#typehtmlWrapper").hide();
-    $("input[name=api_type]").on( "click",function(){
-        if($(this).val()=="google" || $(this).val()=="microsoft" || $(this).val()=="ibm"){
-            $("#typehtmlWrapper").hide();
-            $("#typeplain").attr("checked","checked");
-        }else{
-            $("#typehtmlWrapper").show();
-        }
-    });
-    
-    // integrate reset string traslation button
-    $("#atlt_reset_all").on("click",function(){
-        swal("What type of strings do you want to reset?",
-            {
-            dangerMode: true,
-            icon: "warning",
-            confirmButtonColor: '#8CD4F5',
-          
+    // create auto translate popup
+    function createPopup(){
+        $( "#atlt-dialog" ).dialog({
+            resizable: false,
+            height: "auto",
+            width: 400,
+            modal: true,
             buttons: {
-              plain: {
-                text: "Plain Text Strings",
-                value: "plain",
-                class:"danger"
-              },
-              html: {
-                text: "HTML Strings",
-                value: "html",
-              },
-              all: {
-                text: "All Strings",
-                value: "all",
-              },
-              cancel: {
-                text: "Cancel",
-                value: null,
-                visible: true,
-                className: "",
-                closeModal: false,
-              },
-            },
-          })
-          .then((value) => {
-            switch (value) {
-              case "all":
-                resetTranslations(value);
-                swal("Done!", "You have successfully reset all strings translations. Just close this popup & SAVE!","success");;
-                break;
-              case "plain":
-                resetTranslations(value);
-                swal("Done!", "You have successfully reset all plain text strings translations. Just close this popup & SAVE!", "success");
-                break;
-              case "html":
-                resetTranslations(value);
-                swal("Done!", "You have successfully reset all strings with HTML translations. Just close this popup & SAVE!", "success");
-                break;
-              default:
-                swal("Cancelled, Just close this popup!");
+            Cancel: function() {
+              $( this ).dialog( "close" );
             }
-          });
-          
-    });
-
-    // reset string array 
-    function resetTransArr(tranArr,type){
-      var  resetStrs=[];
-     return  resetStrs=tranArr.map(function(item){
-            if(item.source!==undefined && item.target!==undefined ){
-               if(type=="html"){
-                   if((isHTML(item.source))){
-                   item.target="";
-                }else if(isAllowedChars(item.source) && isPlacehodersChars(item.source)===false){
-                    item.target="";
-                }
-                }
-               if(type=="plain"){
-                if( isPlacehodersChars(item.source)===true){
-                    item.target="";
-                }
-                else if(isHTML(item.source) || isAllowedChars(item.source)){
-                  }else{
-                    item.target="";
-                  }
-                }
-                if(type=="all"){
-                item.target="";
-                }     
-            return item;
         }
         });
-    }
-
-// integrate reset translation button
-    function resetTranslations(type){
-        var resetArr=[];
-        const saveBtn=$('[data-loco="save"]');
-        if(conf.podata!==undefined){
-            if(type=="plain"){
-              resetArr=resetTransArr(conf.podata,"plain");
-            }else if(type=="html"){
-                resetArr=resetTransArr(conf.podata,"html");
-            }else{
-                resetArr=resetTransArr(conf.podata,"all");
-            }
-             messages = loco.po.init( locale ).wrap( conf.powrap );
-             messages.load(resetArr);
-             // editor event behaviours
-            editor
-            .on('poUnsaved', function(){
-                window.onbeforeunload = onUnloadWarning;
-            } )
-            .on('poSave', function(){
-                updateStatus();
-                window.onbeforeunload = null;
-            } )
-            .on( 'poUpdate', updateStatus );
-        
-            // ready to render editor
-            editor.load(messages);
-            saveBtn.addClass( 'button-primary loco-flagged' ).removeAttr("disabled");
-            updateStatus();
-    }
-}
-    // handle form settings
-    $("#atlt-settings-form").submit(function( event ) {  
-        event.preventDefault(); 
-        const user_type=ATLT["info"].type;
-        let strType ="plain";
-        let apiType = $("input[name='api_type']:checked").val();
-        let mainBtn=$("#cool-auto-translate-btn");
-        var thisBtn=$("#cool-auto-translate-start");
-        let sourceApiKey ='';
-        var todayLimit= mainBtn.data('today-limit');
-        var totalLimit= mainBtn.data('total-limit');
-        let  targetLang='';
-       
-        if(user_type=="free" && apiType=="google"){
-            alert("Google Translation Only Available in the PRO version");
-            return false;
         }
-        if(user_type=="free" && apiType=="microsoft"){
-            alert("Microsoft Translator Only Available in the PRO version");
-            return false;
-        }
-        if((user_type==undefined || user_type=="pro") && ATLT["info"]["licenseKey"]==undefined){
-            alert("Please enter Your License Key");
-            return false;
-        }
-
-        if(conf['locale']["lang"]==!undefined){
-            targetLang=conf['locale']["lang"];
-        }else{
-            targetLang=getTargetLang();
-        }
-        if(apiType=="google"){
-            if(targetLang=="zh"){
-            targetLang= targetLang+"-"+conf['locale']["region"];
-            }
-            sourceApiKey = ATLT["api_key"]["gApiKey"];
-        }else if(apiType=="microsoft"){
-            if(targetLang=="zh"){
-                    if(conf['locale']["region"]=="CN"){
-                    targetLang= targetLang+"-Hans";
-                    }else if(conf['locale']["region"]=="TW"){
-                    targetLang= targetLang+"-Hant";
-                     }else{
-                    targetLang= targetLang+"-"+conf['locale']["region"]; 
-                     }
-             }
-            sourceApiKey = ATLT["api_key"]["mApiKey"];
-        }else if(apiType=="ibm"){
-            sourceApiKey = ATLT["api_key"]["ibmApiKey"];
-        }else{
-            sourceApiKey = ATLT["api_key"]["yApiKey"];
-        }
-        // filter transable strings
-        if(locoRawData!=undefined && locoRawData.length>0 && sourceApiKey!='' ){
-            let plainStrArr=[];
-            let htmlStrArr=[];
-            let orgStrArr=[];
-            orgStrArr=locoRawData;
-            var countChars=0;
-            if(strType=="plain"){
-                plainStrArr= filterRawObject(locoRawData,"plain");
-                if (plainStrArr !== null) {
-                    plainStrArr.map(function(index){
-                        countChars +=index.source.length; 
-                    });
-                 }
-            }else{
-                htmlStrArr= filterRawObject(locoRawData,"html");
-                if (htmlStrArr !== null) {
-                    plainStrArr.map(function(index){
-                        countChars +=index.length; 
-                    });
-                 }
-            }
-            
-            if (htmlStrArr !== null || plainStrArr !== null ) {
-            if(countChars>parseInt(todayLimit)){
-               alert('Your translation string are larger then available free limit.In order to extend limit Buy Pro license key');
-            }else{
-              
-             if(strType=="plain"){
-                if(plainStrArr.length==0){
-                    $("#atlt-dialog").parent('.ui-dialog').hide();
-                    mainBtn.attr('disabled','disabled');
-                    alert("You have no untranslated plain strings");
-                    window.location.reload();
-                    return;
-                }
-                dataObj = {  
-                textToTranslateArr:plainStrArr,
-                strType:"plain",
-                };
-            }
-            // create data object for later use
-            dataObj.orgStrArr=orgStrArr;
-            dataObj.thisBtn=thisBtn;
-            dataObj.apiType=apiType;
-            dataObj.targetLang=targetLang;
-            if(apiType=="google" || apiType=="microsoft"){
-                dataObj.endpoint='pro_autotranslate_handler';
-            }else{
-                dataObj.endpoint='free_autotranslate_handler';
-            }
-         
-
-            // save data object globaly for later use
-           window.locoEditorStats.dataObj = dataObj;
-           jQuery(document).trigger('atlt_run_translation');
-           thisBtn.val('Translating...');
-           mainBtn.text("Translating..");
-           $("#atlt_preloader").show();
-            // load raw message data
-           
-       }  //
-            
-        } // else close
-        } 
-     
-    });
-  
-});
-// create translation events
-jQuery(document).on('atlt_run_translation',function(){
-    let textToTranslate = window.locoEditorStats.dataObj.textToTranslateArr
-    let totalTranslated = window.locoEditorStats.totalTranslated
-  
-    const nonce=ATLT["nonce"];
-    const saveBtn=$('[data-loco="save"]');
-    const orignalstringArr=window.locoEditorStats.dataObj.orgStrArr;
-    const targetLang=  window.locoEditorStats.dataObj.targetLang;
-    let indexRequest = 50;
-    if( ATLT.api_key['atlt_index-per-request'] != "" && typeof ATLT.api_key['atlt_index-per-request'] != "undefined" ){
-        indexRequest = ATLT.api_key['atlt_index-per-request'];
-    }
-  
-    //save pending array in window object for later use
-    if( typeof textToTranslate == "object" && textToTranslate.length >= 1 ){
-        // update object for later us
-        let translationO = {
-            textToTranslateArr:textToTranslate.slice(indexRequest), //save pending index for later us
-            thisBtn:window.locoEditorStats.dataObj.thisBtn,
-            strType:window.locoEditorStats.dataObj.strType,
-            orgStrArr:window.locoEditorStats.dataObj.orgStrArr,
-            apiType:window.locoEditorStats.dataObj.apiType,
-            targetLang:targetLang,
-            endpoint:window.locoEditorStats.dataObj.endpoint
-            };
-        window.locoEditorStats.dataObj = translationO;
-      
-      // send partial data request
-        let data =  {
-            sourceLang:'en',
-            targetLang:targetLang,
-            textToTranslateArr:textToTranslate.slice(0,indexRequest),
-            orginalArr:orignalstringArr,
-            thisBtn:window.locoEditorStats.dataObj.thisBtn,
-            strType:window.locoEditorStats.dataObj.strType,
-            apiType:window.locoEditorStats.dataObj.apiType,
-            saveBtn:saveBtn,
-            endpoint:window.locoEditorStats.dataObj.endpoint,
-            nonce:nonce
-            };
-            // slice data 
-            textToTranslate.slice(0,indexRequest).map(function(value,index){
-                TotalCharacters += (value.source).length;
-                requestChars+=(value.source).length;
-            })
-            atlt_translate(data);
-      }
-})
-
-// Translate
-function atlt_translate(data) {
     
-    atlt_ajax_translation_request(data, "POST").success(function(
-      resp,status,xhr) {
- if(xhr.status==200 && resp!=null){
+ // Get the button that opens the modal
+// var gTranslateBtn = document.getElementById("atlt_gtranslate_btn");
 
-        const json_resp = JSON.parse(resp);
-        let responseObj;
-        let apiProvider=window.locoEditorStats.dataObj.apiType;
- 
-        if(json_resp['error'] && json_resp['error']['code']==800)
-        {
-            let errorMsz= json_resp['error']['message'];
-            $('#atlt-dialog .atlt-final-message').html("<p style='color:red;margin:5px 2px;font-weight:bold;'>"+errorMsz+"</p>");
-            $('#atlt-dialog .atlt-ok.button').show();
-            $("#atlt_preloader").hide();
-            $("#cool-auto-translate-btn").text('Error').attr('disabled','disabled');
-            setTimeout(function() {
-                location.reload();
-                },4000);   
-            return false;    
-        }
+  // When the user clicks the button, open the modal 
+$("#atlt_yandex_transate_btn").on("click",function() {
+    var defaultcode = window.conf.locale.lang?window.conf.locale.lang:null;
+    switch(defaultcode){
+        case 'bel':
+        defaultlang='be';
+        break;
+        case 'he':
+            defaultlang='iw';
+            break;
+        case'snd':
+            defaultlang='sd';
+             break;
+        case 'jv':
+            defaultlang='jw';
+            break;
+        default:
+        defaultlang=defaultcode;
+         break;
+    }
+    $(".save_it").prop("disabled",true);
+    $(".ytstats").hide();
+    localStorage.setItem("lang",defaultlang);
+    var arr = ['af','am', 'ar','az','ba','be','bg','bn', 'bs','ca','ceb','cs','cy','da','de','el','en','eo','es','et','eu', 'fa', 'fi','fr','ga','gd','gl','gu', 'he','hi','hr','ht','hu','hy','id','is','it','ja','jv','ka','kk','km','kn','ko','ky','la','lb','lo','lt','lv','mg','mhr','mi','mk', 'ml','mn', 'mr','mrj','ms','mt','my','ne','nl','no','pa','pap','pl','pt','ro','ru','si','sk','sl','sq', 'sr', 'su', 'sv','sw','ta','te','tg','th','tl','tr','tt','udm','uk','ur','uz','vi','xh','yi', 'zhCN'];
+   if(arr.includes(defaultlang)){
+     //   googleTranslateElementInit();
+    }
+   else{
+    $(".string_container").after("<strong>Yandex Automatic Translator Does not support this language.</strong>");
+    $(".string_container").hide();
+    $(".save_it").hide();
+    $("#ytWidget").hide();
+   }
+   // get only plain strings 
+    var  plainStrArr= filterRawObject(conf.podata,"plain");
+     if (plainStrArr.length>0) {
+           printStringsInPopup(plainStrArr, type="yandex");
+     }else{
+        $("#ytWidget").hide();
+         $(".string_container").after("<strong>There is no plain string available for translations.</strong>");
+         $(".string_container").hide();
+         $(".save_it").hide();
+     }
+        $("#atlt-dialog").dialog("close");
+         $("#atlt_strings_model").addClass("yandex-translator").fadeIn("slow");
 
-        if(json_resp.translatedString!=null && json_resp.translatedString.length
-             && json_resp['code']==200){
-         responseObj=json_resp.translatedString;
-        }else{
-            let errorCode=json_resp['code'];
-            let errorMsz=json_resp['error'];
-            $('#atlt-dialog .atlt-final-message').html("<p style='color:red;margin:5px 2px;font-weight:bold;'>"+errorMsz+"</p>");
-            $('#atlt-dialog .atlt-ok.button').show();
-            $("#atlt_preloader").hide();
-            $("#cool-auto-translate-btn").text('Error').attr('disabled','disabled');
-            setTimeout(function() {
-                location.reload();
-                },4000); 
-                return false;  
+    });
 
-        }    
-
-        let totalTranslated = window.locoEditorStats.totalTranslated;
-       
-        let unSavedStr=[];
-        if(responseObj!==undefined && responseObj.length){
-            for(i=0;i< responseObj.length;i++){
-                    var text = responseObj[i];
-                    if( data.textToTranslateArr[i] === undefined ){
+    /*
+    load strings in popup table 
+    */
+   function  printStringsInPopup(jsonObj,type){
+    var replaceit={};
+    var html='';
+    var totalTChars=0;
+    var index=1;
+    if(jsonObj){
+    for (const key in jsonObj) {
+        if (jsonObj.hasOwnProperty(key)) {
+            const element = jsonObj[key];
+            if(element.source!=''){
+                if(type=="yandex"){
+               html +='<tr id="'+key+'" ><td>'+index+'</td><td  class="notranslate source">'+element.source+'</td>';
+                }
+                else{
+                    if(key>2500){
                         break;
                     }
-                 data.textToTranslateArr[i].target = text ;
-            }
-        }
-
-        let translatedStrArr=data.textToTranslateArr;
-
-        let Emptytargets = [];
-        for(var x=0; x<translatedStrArr.length;++x){
-            if(translatedStrArr[x].target !='' ){
-                Emptytargets[x]=translatedStrArr[x].source;
-            }
-        }   
-        let items;
-        if (localStorage.getItem('unSavedString')) {
-        items = JSON.parse(localStorage.getItem('unSavedString'))
-        } else {
-        items = []
-        }
-
-        var unSavedStrArr = items.concat(Emptytargets);
-        localStorage.setItem('unSavedString', JSON.stringify(unSavedStrArr));
-        messages = loco.po.init( locale ).wrap( conf.powrap );
-            // ready to render editor
-            messages.load(conf.podata);
-            // editor event behaviours
-            editor
-            .on('poUnsaved', function(){
-                window.onbeforeunload = onUnloadWarning;
-            } )
-            .on('poSave', function(){
-                updateStatus();
-                window.onbeforeunload = null;
-            } )
-            .on( 'poUpdate', updateStatus );
-        
-            // ready to render editor
-            editor.load(messages);
-            data.saveBtn.addClass( 'button-primary loco-flagged' ).removeAttr("disabled");
-            updateStatus();
-              // run through DOM and mark *(STAR) for newly translated
-             markUnsavedString();
-            
-            requestChars=0;
-            // update progress bar
-            $('#atlt-dialog .translated-label').text('Translated');
-              $('#atlt-dialog .translated-text').text(window.locoEditorStats.totalTranslated);
-            
-            $('#atlt-dialog .atlt-progress-bar-value').width(window.locoEditorStats.totalTranslated);
-        
-            let saved_time_html= savedTimeInfo(json_resp['stats']);
-            let finalHTML="<strong style='font-size:18px;display:inline-block;margin:5px auto;'>Translation Complete!</strong><br/>(Close this popup & Click <strong>Save</strong>).";
-
-            switch( window.locoEditorStats.totalTranslated ){
-                case "0%":
-                    $('#atlt-dialog .translated-label').text('Translating...');
-                    $('#atlt-dialog .translated-text').text('');
-                break;
-                case "100%":
-                    data.thisBtn.hide();
-                    $("#atlt_preloader").hide();
-                    data.thisBtn.attr('disabled','disabled');
-                    $("#cool-auto-translate-btn").text('Translated - SAVE NOW').attr('disabled','disabled');
-                    // change cursor to 'default' state
-                     $('#atlt-dialog .atlt-final-message').html(finalHTML+saved_time_html);
-                    $('#atlt-dialog .atlt-ok.button').show();
-                    return;
-                break;
-            }
-        
-             // run through DOM and mark *(STAR) for newly translated
-             for(var x=0;x<=Emptytargets.length;x++){
-                var source = Emptytargets[x];
-                jQuery("#po-list-tbody div[for='po-list-col-source'] div").filter(function(index){
-                    return jQuery(this).text() == source 
-                }).addClass('po-unsaved');
-            }
-
-        
-
-            if( (window.locoEditorStats.dataObj.textToTranslateArr).length == 0){
-                data.thisBtn.val('Translated').attr("disabled","true");
-                $("#atlt_preloader").hide();
-               // data.thisBtn.attr('disabled','disabled').hide('slow');
-               $("#cool-auto-translate-btn").text('Translated - SAVE NOW').attr('disabled','disabled');
-                // change cursor to 'default' state
-                $('#atlt-dialog .atlt-final-message').html(finalHTML+saved_time_html);
-                $('#atlt-dialog .atlt-ok.button').show();
-                return;
-            }
-
-            jQuery(document).trigger('atlt_run_translation');
-        
-       }   else{
-            data.thisBtn.hide('slow');
-            $("#atlt_preloader").hide();
-            $("#cool-auto-translate-btn").text('Translation').attr('disabled','disabled');
-            $('#atlt-dialog .atlt-ok.button').show();
-            alert('Unable to make request to the server at the moment. Try again later.');
-        }
-    }).fail(function(jqXHR){
-        console.log(jqXHR);
-        if(jqXHR.status==500 || jqXHR.status==0){
-            // internal server error or internet connection broke  
-            data.thisBtn.hide('slow');
-            $("#atlt_preloader").hide();
-            $("#cool-auto-translate-btn").text('Translation').attr('disabled','disabled');
-            $('#atlt-dialog .atlt-ok.button').show();
-            alert('Unable to make request to the server at the moment. Try again later.');
-        }
-    });
+                    html +='<tr id="'+key+'" ><td>'+index+'</td><td  class="notranslate source">'+element.source+'</td>';
+                }
+               if(type=="yandex"){
+                     html +='<td  translate="yes"  class="target translate">'+element.source+'</td></tr>';
+               }else{
+                     html +='<td class="target translate"></td></tr>';
+               }
+               index++;
+               totalTChars +=element.source.length;
+             }
+           }
+       }
+       $(".ytstats").each(function(){
+        $(this).find(".totalChars").html(totalTChars);
+       });
+   }    
+    if(type=="yandex"){
+        $("#yandex_string_tbl").append(html);
+    }
 }
-  // filter all saved strings
-function filterSavedStrings(rawArray){
-    return filterdArr=rawArray.filter((item,index)=>{
-        if(item.target!="" &&(item.source!==undefined && item.source!="")){
-           return true;
-        }
-    });     
-}  
 
+    /*
+    Save Translated Strings
+    */
+    var rpl = {
+        '"% s"': '"%s"',
+        '"% d"': '"%d"',
+        '"% S"': '"%s"',
+        '"% D"': '"%d"',
+        '% s': ' %s ',
+        '% S': ' %s ',
+        '% d': ' %d ',
+        '% D': ' %d ',
+        '٪ s': ' %s ',
+        '٪ S': ' %s ',
+        '٪ d': ' %d ',
+        '٪ D': ' %d ',
+        '٪ س': ' %s '
+    };
+ var translatedObj=[];
+ $(".save_it").on("click",function(){
+     $("#stringTemplate tbody tr").each(function(index){
+         var string=$(this).find("td.target").text();
+         translatedObj.push(string);
+     });
+        saveTranslatedStrings(translatedObj);
+         $(".atlt_custom_model").fadeOut("slow");
+ });
+
+
+// mark unsaved  after ajax translation process 
+function markUnsavedString(){
+    const unSavedString = JSON.parse(localStorage.getItem('unSavedString'));
+   
+    for(var x=0;x<=unSavedString.length;x++){
+     var source = unSavedString[x];
+     jQuery("#po-list-tbody div[for='po-list-col-source'] div").filter(function(index){
+          return jQuery(this).text() == source 
+       }).addClass('po-unsaved');
+     }
+   }
+
+   // save translated string in popup
+ function saveTranslatedStrings(translatedObj){
+    var  plainStrArr= filterRawObject(conf.podata,"plain");
+    const saveBtn=$('[data-loco="save"]');
+    if(translatedObj!==undefined && translatedObj.length){
+       for(i=0;i< translatedObj.length;i++){
+               var text = translatedObj[i];
+               if(  plainStrArr[i] === undefined ){
+                   break;
+               }
+               plainStrArr[i].target = strtr(text,rpl) ;
+       }
+   }
+
+    messages = loco.po.init( locale ).wrap( conf.powrap );
+     // ready to render editor
+     messages.load(conf.podata);
+
+    markUnsaved(plainStrArr);
+     // editor event behaviours
+     editor
+     .on('poUnsaved', function(){
+         window.onbeforeunload = onUnloadWarning;
+     } )
+     .on('poSave', function(){
+         updateStatus();
+         window.onbeforeunload = null;
+     } )
+     .on( 'poUpdate', updateStatus );
+
+     // ready to render editor
+     editor.load(messages);
+      saveBtn.addClass( 'button-primary loco-flagged' ).removeAttr("disabled");
+     updateStatus();
+}
+
+// replace placeholders in strings
+ function strtr(s, p, r) {
+    return !!s && {
+        2: function () {
+            for (var i in p) {
+                s = strtr(s, i, p[i]);
+            }
+            return s;
+        },
+        3: function () {
+            return s.replace(RegExp(p, 'g'), r);
+        },
+        0: function () {
+            return;
+        }
+    }[arguments.length]();
+}
+ 
 // filter string based upon type
 function filterRawObject(rawArray,filterType){
     filterdArr=[];
@@ -1081,15 +1165,6 @@ function filterRawObject(rawArray,filterType){
             if( ValidURL(item.source)){
                 return false;
             }
-        if(filterType=="html"){
-                if(isHTML(item.source)){
-                    return true;
-                }else if(isAllowedChars(item.source) && isPlacehodersChars(item.source)==false){
-                    return true;
-                }else{
-                return false;
-                } 
-        }else{
             if(isHTML(item.source)){
                 return false;
              } 
@@ -1103,114 +1178,10 @@ function filterRawObject(rawArray,filterType){
              }else{
                 return true;
              }      
-        }    
         }        
       });
 }
 
-
-  // auto traslator button in editor
-  function addAutoTranslationBtn(){
-    if($("#loco-toolbar").find("#cool-auto-translate-btn").length>0){
-        $("#loco-toolbar").find("#cool-auto-translate-btn").remove();
-    }
-    const locoActions= $("#loco-toolbar").find("#loco-actions");
-    const otherBtn='<button class="button has-icon icon-warn" id="atlt_reset_all">Reset Translations</button></fieldset>';
-    const allTranslated='<fieldset><button id="cool-auto-translate-btn" class="button has-icon icon-translate" disabled>Translated</button></fieldset>';
-    let savedStrings=filterSavedStrings(conf.podata);
-
-   let plainStrings= filterRawObject(conf.podata,"plain");
-   let htmlStrings = filterRawObject(conf.podata,"html");
-   const userType=ATLT["info"].type;
-    if((Array.isArray(plainStrings) && plainStrings.length) ||
-       (Array.isArray(htmlStrings)&& htmlStrings.length)
-    ){
-    const inActiveBtn='<fieldset><button title="Add API key to enable this feature." id="cool-auto-translate-btn" disabled class="button has-icon icon-translate">Auto Translate</button> <a style="font-size:9px;display:block;margin-left:8px;" target="_blank" href="https://www.ibm.com/in-en/cloud/watson-language-translator/pricing">Get Free API Key</a></fieldset>';
-    const disabledBtn='<fieldset><button title="Buy PRO." id="cool-auto-translate-btn" disabled class="button has-icon icon-translate">Auto Translate</button><div style="max-width:320px; display:inline-block;margin-top: 4px;"><span style="font-size:12px;display:inline-block;margin-left:8px;">You have exceeded free translation limit. In order to extend the limit - <a target="_blank" style="font-size:14px;display:inline-block;margin-left:8px;" target="_blank" href="https://locoaddon.com/addon/loco-automatic-translate-premium-license-key/#pricing">Buy Premium License</a></span></div></fieldset>';
-    const apiKey=ATLT["api_key"]["yApiKey"];
-    const proActiveBtn='<fieldset><button id="cool-auto-translate-btn" class="button has-icon icon-translate">Auto Translate</button></fieldset>';
-    const allowed=ATLT["info"].allowed;
-    const today=ATLT["info"].today;
-    const total=ATLT["info"].total;
-    const aTodayChars=300000;
-    const aTodayChar=1000000;
-  
-    // not added API key
-    if( ATLT == undefined || ATLT["api_key"] =='' ){
-        if( userType=='free'){
-            locoActions.append(inActiveBtn);
-        return; 
-        }else{
-            locoActions.append(proActiveBtn);
-        }
-    }else if(
-        ATLT["api_key"]["yApiKey"]=="" && ATLT["api_key"]["ibmApiKey"]==""){
-            if( userType=='free'){
-                locoActions.append(inActiveBtn);
-            return; 
-            }else{
-                locoActions.append(proActiveBtn);
-            }
-    }
-    else if( allowed=="no" && userType=='free'){
-        // free not allowed
-        locoActions.append(disabledBtn);
-        return; 
-    }else if(today!==undefined && parseInt(today)>aTodayChars 
-    && userType=='free'){
-      // today free limit exceeded
-        locoActions.append(disabledBtn);
-        return; 
-    }else if(total!==undefined && parseInt(total)>aTodayChar
-     && userType=='free'){
-        // monthly limit exceeded
-        locoActions.append(disabledBtn);
-        return; 
-    }else if( window.locoEditorStats.totalTranslated != "100%" 
-    && window.locoEditorStats.totalWords > 0 ){
-        //Pro user and added key then show button
-        if(userType=='pro' && ATLT["info"]["licenseKey"]!=undefined && validLicenseKey(ATLT["info"]["licenseKey"])){
-            locoActions.append(proActiveBtn);
-        }else{
-            //if user is free and allowed the show button
-            if(today==undefined){
-                var todayChars=aTodayChars;
-            }else{
-            var todayChars=aTodayChars-parseInt(today);
-            }
-            var totalChars=aTodayChar-parseInt(total);
-            // append button for free
-            var freeBtn='<fieldset><button data-today-limit="'+todayChars+'" data-total-limit="'+totalChars+'"  id="cool-auto-translate-btn" class="button has-icon icon-translate">Auto Translate</button></fieldset>';
-            locoActions.append(freeBtn);
-        }
-    } else if( window.locoEditorStats.totalWords == 0){
-        return;
-    } 
-} else{
-    locoActions.append(allTranslated);
-}
-
-if((Array.isArray(savedStrings) && savedStrings.length)){
-    if(userType=='pro' && ATLT["info"]["licenseKey"]!=undefined && validLicenseKey(ATLT["info"]["licenseKey"])){
-        if(ATLT["info"]["proInstalled"]=="yes"){
-            locoActions.append(otherBtn);
-        }
-       
-    } 
-}
-
-}
-// mark unsaved  after ajax translation process 
-function markUnsavedString(){
-    const unSavedString = JSON.parse(localStorage.getItem('unSavedString'));
-   
-    for(var x=0;x<=unSavedString.length;x++){
-     var source = unSavedString[x];
-     jQuery("#po-list-tbody div[for='po-list-col-source'] div").filter(function(index){
-          return jQuery(this).text() == source 
-       }).addClass('po-unsaved');
-     }
-   }
 
 // detect String contain URL
 function ValidURL(str) {
@@ -1267,218 +1238,37 @@ function isContainChars(str){
         return false;
     }
 }
+
+// mark unsaved strings
+function markUnsaved(data){
+  
+    for (const key in data) {
+           
+        if (data.hasOwnProperty(key)) {
+             let element = data[key]['message'];
+                    if(data[key]['source']==""){
+                      continue;
+                    }
+                  //   flagFuzzy && message.fuzzy(0,true);
+                    editor.pasteMessage(element);
+                    if( element === editor.active ){
+                        editor.setStatus(element);
+                    }
+                    editor.unsave(element,0);
+                      
+        }
+     }
+
+}
+
 // format numbers
 function atltFormatNumber(num) {
     return num.toString().replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1,')
   }
 
-// create popup model for translation settings
-function createSettingsPopup(){
-    let preloaderImg=extradata['preloader_path'];
-    let gtPreviewImg=extradata['gt_preview'];
-    const userInfo=ATLT["info"].type;
-    const yAC=ATLT["info"].yAvailableChars;
-    const iAC=ATLT["info"].iAvailableChars;
-    const licenseKey=ATLT["info"]["licenseKey"];
-    const proInstalled=ATLT["info"]["proInstalled"];
-    let yfieldStatus="";
-    let ifieldStatus="";
-    let gfieldStatus="";
-    let mfieldStatus="";
-    let hfieldStatus="";
-    let htmlSupported="";
-    let contCls="";
-    let icontCls="";
-    let proLbl="";
-    let gContCls='';
-    let gHtml='';
-    let mContCls='';
-    let mHtml='';
-    let submitBtn='';
-    let yHtml='';
-    let iHtml='';
-    let yChecked='"';
-    let iChecked='checked="true"';
-    if(userInfo=="free"){
-         let gAC=0;
-         gfieldStatus="disabled";
-         mfieldStatus="disabled";
-         hfieldStatus="disabled";
-         contCls="html-disabled";
-         gContCls='g-disabled';
-         mContCls='m-disabled';
-         proLbl='<span class="atlt-pro-feature"><a href="https://locoaddon.com/addon/loco-automatic-translate-premium-license-key/#pricing" target="_blank" style="color:red;font-weight:bold;font-size:0.9em;" title="Only For Pro Users">PRO Only</a></span>';
-        
-         gHtml=proLbl+' ';
-         mHtml=proLbl+' ';
-    }else if(proInstalled=="no"){
-        gfieldStatus="disabled";
-        mfieldStatus="disabled";
-        hfieldStatus="disabled";
-        contCls="html-disabled";
-        gContCls='g-disabled';
-        mContCls='m-disabled';
-        proLbl='<span style="color:red;font-weight:bold;font-size:0.9em;" class="atlt-pro-feature">Please Install PRO version</span>';
-       
-        gHtml=proLbl+' ';
-        mHtml=proLbl+' ';
-    }else{
-        
-    if(ATLT["info"]["licenseKey"]!=undefined && validLicenseKey(ATLT["info"]["licenseKey"]))
-         {
-           if(ATLT["api_key"]["gApiKey"]!="" ){
-                let gAC=ATLT["info"].gAvailableChars;
-                if(gAC!==undefined && gAC>10000){
-                    gHtml='<span class="available-chars" style="font-weight:bold;font-size:0.9em;"> ('+ atltFormatNumber(gAC)+' Free Char. Available This Month)</span>';
-                }else if(gAC<10000){
-                    gHtml='<span class="used-chars" style="font-weight:bold;font-size:0.9em;">(You have consumed all free characters.)</span>';
-                }
-            }else{
-                gfieldStatus="disabled";
-                gContCls='g-disabled';
-                gHtml='<span class="error" style="color:red;font-size:0.85em;">(Please enter Google Translate API key)</span>';
-            }
-        if(ATLT["api_key"]["mApiKey"]!=undefined &&
-            ATLT["api_key"]["mApiKey"]!="" ){
-                mAC=ATLT["info"].mAvailableChars;
-                if(mAC!==undefined && mAC>10000){
-                    mHtml='<span class="available-chars" style="font-weight:bold;font-size:0.9em;"> ('+ atltFormatNumber(mAC)+' Free Char. Available This Month)</span>';
-                }else if(mAC<10000){
-                    mHtml='<span class="used-chars" style="font-weight:bold;font-size:0.9em;">(You have consumed all free characters.)</span>';
-                }
-            }else{
-                mfieldStatus="disabled";
-                mContCls='m-disabled';
-                mHtml='<span class="error" style="color:red;font-size:0.85em;">(Please enter Microsoft Translator API key)</span>';
-            }
-      }    
-    }
-    if(ATLT["api_key"]["yApiKey"]!="")
-    {
-        if(yAC!==undefined){
-            yHtml='<span class="available-chars" style="font-weight:bold;font-size:0.9em;"> ('+atltFormatNumber(yAC)+' Free Char. Available Monthly)</span>';
-           }
-    }else{
-        yfieldStatus="disabled";
-        yContCls='g-disabled';
-        yChecked='';
-        yHtml='<span class="error" style="color:red;font-size:0.85em;">(Please enter Yandex Translate API v1 key)</span>';
-    }
-if(ATLT["api_key"]["ibmApiKey"]=="" ||  ATLT["info"]["ibm_url"]==""){
-    ifieldStatus="disabled";
-    iContCls='g-disabled';
-    iChecked='';
-    iHtml='<span class="error" style="color:red;font-size:0.85em;">(Please enter IBM Translate API key/URL)</span>';
-}else{
-    if(iAC!==undefined){
-        iHtml='<span class="available-chars" style="font-weight:bold;font-size:0.9em;"> ('+atltFormatNumber(iAC)+' Free Char. Available Monthly)</span>';
-       }
-}
-    if(userInfo=="free"){
-        plainStringLbl='Translate Plain Text Strings(No HTML/Special character supported)';
-    }else{
-    plainStringLbl='Translate Plain Text Strings';
-    }
-
-    if( ATLT["api_key"]["yApiKey"]!="" || ATLT["api_key"]["gApiKey"]!="" || ATLT["api_key"]["mApiKey"]!="" || ATLT["api_key"]["ibmApiKey"]!="")
-    {
-     submitBtn='<input type="submit" class="button has-icon icon-translate" value="Start Translation"  id="cool-auto-translate-start">';
-    }else{
-        submitBtn='<button  class="atlt-ok button button-primary">OK</button>';
-
-    }
-    let settingsHTML=`<div class="atlt-settings">
-    <strong class="atlt-heading" style="margin-bottom:10px;display:inline-block;">Translate Using Google Page Translate Button<br/>(No API Key Required + Unlimited Translations!)</strong>
-    <div class="inputGroup">
-    <button id="atlt_gtranslate_btn" disabled="true" class="notranslate button button-primary">Google Translate</button>
-    <br/><img src="${gtPreviewImg}" alt="google translate widget preview"><br/>
-    ${proLbl}
-    ✅ Available Inside Pro Version 1.1<br/><span style="font-size:11px;font-weight:bold;">(Release date:- 27 June, 2020)</span>
-    </div>
-    <hr/>
-    <div class="atlt-settings">
-    <form id="atlt-settings-form" method="post" action="#">
-    <strong class="atlt-heading" style="margin:15px 0 10px;display:inline-block;">Translate Using A Translate API</strong>
-    <div class="inputGroup">
-    <input class="inputEle" type="radio" id="ibm_api" 
-    ${iChecked}    ${ifieldStatus} name="api_type" value="ibm">
-    <label for="ibm_api">IBM Translate ${iHtml}</label>
-    </div>
-    <div class="inputGroup">
-    <input class="inputEle" type="radio" id="yandex_api" 
-    ${yChecked}    ${yfieldStatus} name="api_type" value="yandex">
-    <label for="yandex_api">Yandex Translate ${yHtml}</label>
-    </div>
-  
-    <div class="inputGroup ${gContCls}">
-    <input class="inputEle" type="radio" id="google_api" 
-     name="api_type" value="google"  ${gfieldStatus}>
-    <label for="google_api">Google Translate ${gHtml}</label>
-    </div>
-    <div class="inputGroup ${mContCls}">
-    <input class="inputEle" type="radio" id="microsoft_api" 
-     name="api_type" value="microsoft"  ${mfieldStatus}>
-    <label for="microsoft_api">Microsoft Translator ${mHtml}</label>
-    <br/>
-    <small style="display:inline-block;margin-left:24px;margin-top:8px;font-weight:bold;">(<a href="https://locoaddon.com/supported-languages/" target="_blank">View all supported languages list</a>)</small>
-    </div>
-    <br/>
-    <fieldset>
-    ${submitBtn}
-    <img style="display:none;margin-left:10px;margin-top:-3px;" id="atlt_preloader" src="${preloaderImg}">
-    </fieldset>
-    </form>
-    </div>`;
-    // custom popup message box
-    let popup_html = `<div id="atlt-dialog-container">
-    <div style="display:none;" id="atlt-dialog" title="Automatic Translation Progress">
-    ${settingsHTML}
-    <p><span class="translated-label">Translated</span>
-     <span class="translated-text">0%</span></p>
-    <div class="atlt-progress-bar-track">
-    <div class="atlt-progress-bar-value">
-    </div></div>
-    <div class="atlt-final-message"></div>
-    <button style="display:none;" class="atlt-ok button button-primary">OK</button>
-    </div></div>`;
-    $("body").append( popup_html );
-}
-
-// send ajax request 
-function atlt_ajax_translation_request(data,type){
-    let filteredArr=[];
-    filteredArr=data.textToTranslateArr.map((item)=>{
-        if( typeof item.source!= 'undefined'){
-            return   item.source;
-        } });
-    const  jsonData=JSON.stringify(filteredArr);
-
-    return jQuery.ajax({
-        url: ajaxurl,
-        type:'POST',
-        data: {'action':data.endpoint,
-                'sourceLan':data.sourceLang,
-                'targetLan':data.targetLang,
-                'totalCharacters': TotalCharacters,
-                'requestChars':requestChars,
-                'nonce':data.nonce,
-                'strType':data.strType,
-                'apiType':data.apiType,
-               'data':jsonData
-            },
-            done:function(res){
-            //    console.log(res)
-            }
-          
-       
-    });
-}
-
-// ok, editor ready
-    updateStatus();
- 
+/*---------------------end------------------*/
     // clean up
-  //delete window.locoConf;
-  //conf = buttons = null;
+   // delete window.locoConf;
+    //conf = buttons = null;
 
 }( window, jQuery );

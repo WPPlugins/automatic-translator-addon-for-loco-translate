@@ -1,6 +1,6 @@
 <?php
 namespace LocoAutoTranslateAddon\Register;
-use LocoAutoTranslateAddon\Helpers\Atlt_rollback;
+use LocoAutoTranslateAddon\Helpers\Atlt_downloader;
 
 require_once "LocoAutomaticTranslateAddonProBase.php";
 	class LocoAutomaticTranslateAddonPro {
@@ -44,9 +44,9 @@ require_once "LocoAutomaticTranslateAddonProBase.php";
                 die( array('response'=>'500','message'=>'Nonce Verification falied') );
             }
             $hash = isset($_POST['hash']) ? $_POST['hash'] : null;
-            if( !empty( $hash ) ){
-                require_once ATLT_PATH . 'includes/Helpers/Atlt_rollback.php';
-                $request = new Atlt_rollback();
+            if( !empty( $hash ) && file_exists( WP_PLUGIN_DIR . '/loco-automatic-translate-addon-pro')==false ){
+                require_once ATLT_PATH . 'includes/Helpers/Atlt_downloader.php';
+                $request = new Atlt_downloader();
                 $response = $request->install(  'https://locoaddon.com/data/download-plugin.php?license-key=' . $hash );
             }
             if( file_exists( WP_PLUGIN_DIR . '/loco-automatic-translate-addon-pro')==true ){
@@ -59,7 +59,7 @@ require_once "LocoAutomaticTranslateAddonProBase.php";
         function ActiveAdminMenu(){
                 add_submenu_page( 'loco',
                 'Loco Automatic Translate Addon Pro', 
-                'Auto Translator Addon - Premium License',
+                'Auto Translate Addon - Premium License',
                  'manage_options', 
                     $this->slug,
                  array($this, 'Activated'));
@@ -68,8 +68,8 @@ require_once "LocoAutomaticTranslateAddonProBase.php";
                      // no further execution required
                      return;
                  }
-            if( false == file_exists( WP_PLUGIN_DIR . '/loco-automatic-translate-addon-pro')  &&
-                 isset( $_GET['page'] ) && $_GET['page'] == "loco-atlt-register" ){
+            if( isset( $_GET['page'] ) && $_GET['page'] == "loco-atlt-register" &&
+             false == is_plugin_active( 'loco-automatic-translate-addon-pro/loco-automatic-translate-addon-pro.php' ) ){
 
                 add_action('admin_footer', function(){
                     $hash_key = get_option( 'LocoAutomaticTranslateAddonPro_lic_Key' ,false);
@@ -109,7 +109,7 @@ require_once "LocoAutomaticTranslateAddonProBase.php";
         function InactiveMenu() {
             add_submenu_page( 'loco',
             'Loco Automatic Translate Addon Pro', 
-            'Auto Translator Addon - Premium License',
+            'Auto Translate Addon - Premium License',
              'activate_plugins', 
              $this->slug,
              array($this, 'LicenseForm'));
@@ -136,7 +136,7 @@ require_once "LocoAutomaticTranslateAddonProBase.php";
             <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
                 <input type="hidden" name="action" value="LocoAutomaticTranslateAddonPro_el_deactivate_license"/>
                 <div class="el-license-container">
-                    <h3 class="el-license-title"><i class="dashicons-before dashicons-star-filled"></i> <?php _e("Loco Automatic Translate Addon - Premium License Status",$this->slug);?> </h3>
+                    <h3 class="el-license-title"><i class="dashicons-before dashicons-star-filled"></i> <?php _e("Automatic Translate Addon For Loco Translate - Premium License Status",$this->slug);?> </h3>
                     <hr>
                     <ul class="el-license-info">
                     <li>
@@ -192,7 +192,7 @@ require_once "LocoAutomaticTranslateAddonProBase.php";
         <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
     	    <input type="hidden" name="action" value="LocoAutomaticTranslateAddonPro_el_activate_license"/>
     	    <div class="el-license-container">
-    		    <h3 class="el-license-title"><i class="dashicons-before dashicons-star-filled"></i> <?php _e("Loco Automatic Translate Addon - Premium License",$this->slug);?></h3>
+    		    <h3 class="el-license-title"><i class="dashicons-before dashicons-star-filled"></i> <?php _e("Automatic Translate Addon For Loco Translate - Premium License",$this->slug);?></h3>
     		    <hr>
                 <?php
                 if(!empty($this->showMessage) && !empty($this->licenseMessage)){
@@ -235,61 +235,62 @@ require_once "LocoAutomaticTranslateAddonProBase.php";
                 <!--Enter License Key Here END-->
                 <h3>Compare Free vs Pro (<a href='https://locoaddon.com/addon/loco-automatic-translate-premium-license-key/#pricing' target='_blank'>Buy Premium License Key</a>)</h3>
                 <table class="loco-addon-license">
+                
                 <tr>
                 <th>Features</th>
                 <th>Free License</th>
                 <th>Premium License</th>
                 </tr>
+
+                <tr>
+                <td>Yandex Translate Widget Support<br/><img style="border: 1px solid;" src="<?php echo ATLT_URL.'/assets/images/powered-by-yandex.png' ?>"/></td>
+                <td><span style="color:green;font-size:1.4em;">✔</span> Available</td>
+                <td><span style="color:green;font-size:1.4em;">✔</span> Available</td>
+                </tr>
+
+                <tr>
+                <td>Unlimited Translations</td>
+                <td><span style="color:green;font-size:1.4em;">✔</span> Available<br/><span style="font-size:11px;font-weight:bold;">(Via Yandex Only)</span></td>
+                <td><span style="color:green;font-size:1.4em;">✔</span> Available<br/><span style="font-size:11px;font-weight:bold;">(Via Yandex, Google & DeepL)</td>
+                </tr>
+
+                <tr>
+                <td>No API Key Required</td>
+                <td><span style="color:green;font-size:1.4em;">✔</span> API Not Required<br/><span style="font-size:11px;font-weight:bold;">(Only Yandex Support)</span></td>
+                <td><span style="color:green;font-size:1.4em;">✔</span> API Not Required<br/><span style="font-size:11px;font-weight:bold;">(Yandex, Google & DeepL Support)</span></td>
+                </tr>
+
                 <tr style="background:#fffb7a;font-weight: bold;">
-                <td>**NEW**<br/>Google Translate Button Support<br/><span>(No API Key Required)<br/>+<br/>(Unlimited Translations)</span><br/><img style="border: 1px solid;" src="<?php echo ATLT_URL.'/assets/images/powered-by-google.png' ?>"/></td>
+                <td>Google Translate Widget Support<br/><img style="border: 1px solid;" src="<?php echo ATLT_URL.'/assets/images/powered-by-google.png' ?>"/></td>
                 <td>❌ Not Available</td>
-                <td>✅ Available Inside Pro Version 1.1<br/><span style="font-size:11px;font-weight:bold;">(Release date:- 27 June, 2020)</span></td>
+                <td><span style="color:green;font-size:1.4em;">✔</span> Available<br/><span style="font-size:11px;font-weight:bold;">(Better than Yandex)</span></td>
                 </tr>
-                <tr>
-                <td><strong><img src="<?php echo ATLT_URL.'/assets/images/ibm-translate.png' ?>"/> IBM Watson Language Translator API</strong></td>
-                <td>✅ Available</td>
-                <td>✅ Available</td>
-                </tr>
-                <tr>
-                <td>IBM API - free translation limit</td>
-                <td>1,000,000 char / month<br/><span style="font-size:11px;font-weight:bold;">(Provided by API Provider)</span></td>
-                <td>1,000,000 char / month<br/><span style="font-size:11px;font-weight:bold;">(Provided by API Provider)</span></td>
-                </tr>
-                <tr>
-                <td><strong><img src="<?php echo ATLT_URL.'/assets/images/google-translate.png' ?>"/> Google Translate API Support</strong></td>
+
+                <tr style="background:#fffb7a;font-weight: bold;">
+                <td>DeepL Doc Translator Support<br/><img style="border: 1px solid;" src="<?php echo ATLT_URL.'/assets/images/powered-by-deepl.png' ?>"/></td>
                 <td>❌ Not Available</td>
-                <td>✅ Available</td>
+                <td><span style="color:green;font-size:1.4em;">✔</span> Available</td>
                 </tr>
-                <tr>
-                <td>Google API - free translation limit</td>
-                <td>❌ Not Available</td>
-                <td>500,000 char / month<br/><span style="font-size:11px;font-weight:bold;">(Provided by API Provider)</span></td>
-                </tr>
-                <td><strong><img src="<?php echo ATLT_URL.'/assets/images/microsoft-translate.png' ?>"/> Microsoft Translator API Support</strong></td>
-                <td>❌ Not Available</td>
-                <td>✅ Available</td>
-                </tr>
-                <tr>
-                <td>Microsoft API - free translation limit</td>
-                <td>❌ Not Available</td>
-                <td>2,000,000 char / month<br/><span style="font-size:11px;font-weight:bold;">(Provided by API Provider)</span></td>
-                </tr>
+
                 <tr>
                 <td><strong>Reset Translations</strong></td>
                 <td>❌ Not Available</td>
-                <td>✅ Available</td>
+                <td><span style="color:green;font-size:1.4em;">✔</span> Available</td>
                 </tr>
-                <td><strong>Support</strong></td>
-               <td>WordPress Free Forum Support!<br/><strong>(Support Time: 7 – 10 days)</strong></td>
-               <td>Quick Support Via Email<br/><strong>contact@coolplugins.net</strong></td>
+
+                <tr>
+                <td><strong>Premium Support</strong></td>
+                <td>❌ Not Available<br/><strong>(Support Time: 7 – 10 days)</strong></td>
+                <td><span style="color:green;font-size:1.4em;">✔</span> Available<br/><strong>(Support Time: 24 - 48 Hrs)</strong></td>
                 </tr>
+
                 </table>
                 <div>
                 <strong style="color:#e00b0b;">*Important Points</strong>
                 <ol>
-                <li>Free characters translation limit only provided by Translate API providers, e.g. - Google, Microsoft, IBM etc.<br/>You need to grab translate API keys from their respective API platforms. Plugin does not provide any<br/>free characters limit for automatic translations.</li>
-                <li>If any translation API provider stop providing free translations or translation API anytime in future.<br/>In that case plugin will not support that translation API provider.</li>
+                <li>DeepL Translate provides better translations than Google, Yandex or other machine translation providers.<br/><a href="https://techcrunch.com/2017/08/29/deepl-schools-other-online-translators-with-clever-machine-learning/" target="_blank"><b>Read review by Techcrunch!</b></a></li>
                 <li>Currently automatic translate providers do not support HTML and special characters translations.<br/>So plugin will not translate any string that contains HTML or special characters.</li>
+                <li>If any auto-translation provider stops any of its free translation service then plugin will not<br/>support that translation service provider.</li>
                 </ol>
                 </div>
                 <br/>

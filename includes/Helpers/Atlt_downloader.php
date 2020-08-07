@@ -1,7 +1,7 @@
 <?php
 namespace LocoAutoTranslateAddon\Helpers;
 /**
- * This class is used to rollback a plugin. It extends wordpress core class Plugin_Upgrader
+ * This class is used to update/install/rollback a plugin. It extends wordpress core class Plugin_Upgrader
  * Due to the use of package & namaspace, class can not be extend requiring file
  * 
  */
@@ -14,9 +14,9 @@ namespace LocoAutoTranslateAddon\Helpers;
     require_once( ABSPATH . 'wp-admin/includes/class-wp-upgrader.php' );
  }
 
- class Atlt_rollback extends \Plugin_Upgrader{
+ class Atlt_downloader extends \Plugin_Upgrader{
 
-    public function rollback(){
+    public function rollback($url = null){
         
         $key = ( isset( $_POST['key'] ) && !empty( $_POST['key'] ) ) ? $_POST['key'] : null;
 
@@ -26,8 +26,6 @@ namespace LocoAutoTranslateAddon\Helpers;
 
         $this->init();
         $this->upgrade_strings();
-
-        $url = 'https://downloads.wordpress.org/plugin/loco-translate.2.3.3.zip';
 
         add_filter( 'upgrader_pre_install', array( $this, 'deactivate_plugin_before_upgrade' ), 10, 2 );
         add_filter( 'upgrader_clear_destination', array( $this, 'delete_old_plugin' ), 10, 4 );
