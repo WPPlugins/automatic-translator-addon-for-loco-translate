@@ -1,8 +1,8 @@
 <?php
 /*
 Plugin Name:Automatic Translate Addon For Loco Translate
-Description:Auto language translator add-on for Loco Translate official plugin version 2.4+ to translate plugins and themes translation files into any language via fully automatic machine translations via Yandex Translate Widget.
-Version:2.0
+Description:Auto language translator add-on for Loco Translate official plugin version 2.4.0 to translate plugins and themes translation files into any language via fully automatic machine translations via Yandex Translate Widget.
+Version:2.0.1
 License:GPL2
 Text Domain:loco-translate-addon
 Domain Path:languages
@@ -11,9 +11,10 @@ Author URI:https://coolplugins.net/
 */
 namespace LocoAutoTranslateAddon;
 use LocoAutoTranslateAddon\Helpers\Helpers;
+use LocoAutoTranslateAddon\Helpers\Atlt_downloader;
  /**
  * @package Loco Automatic Translate Addon
- * @version 2.0
+ * @version 2.0.1
  */
 if (!defined('ABSPATH')) {
     die('WordPress Environment Not Found!');
@@ -22,7 +23,7 @@ if (!defined('ABSPATH')) {
 define('ATLT_FILE', __FILE__);
 define('ATLT_URL', plugin_dir_url(ATLT_FILE));
 define('ATLT_PATH', plugin_dir_path(ATLT_FILE));
-define('ATLT_VERSION', '2.0');
+define('ATLT_VERSION', '2.0.1');
 
 class LocoAutoTranslate
 {
@@ -32,6 +33,7 @@ class LocoAutoTranslate
         register_deactivation_hook( ATLT_FILE, array( $this, 'atlt_deactivate' ) );
         if(is_admin()){
 
+           add_action('admin_notices', array($this,'atlt_plugins_compatibility_check') );
             // Only loged in user can perform this AJAX request
             add_action('plugins_loaded', array($this, 'atlt_check_required_loco_plugin'));
             /*** Template Setting Page Link inside Plugins List */
@@ -65,18 +67,14 @@ class LocoAutoTranslate
         if( !file_exists( WP_PLUGIN_DIR . '/loco-translate/loco.php' ) ){
             return $link;
         }
-        $site_url = get_site_url(); 
-        $loco_info = get_plugin_data( WP_PLUGIN_DIR . '/loco-translate/loco.php' , false, false );
-       $loco_ver =  $loco_info['Version'];
-       $urls = array(
-              $site_url.'/wp-content/plugins/loco-translate/pub/js/min/editor.js?ver='.$loco_ver.''           
-         );
+            $urls = array(
+            plugins_url().'/loco-translate/pub/js/min/editor.js?ver=2.4.0'           
+            );
          foreach ($urls as $url) {
              if (strstr($link, $url)) {$link = '';}
          }
          return $link;
      }
-
  /*
    |----------------------------------------------------------------------
    | Yandex Translate Widget Integartions
@@ -84,7 +82,10 @@ class LocoAutoTranslate
    */
     // load google translate widget scripts
     function load_ytranslate_scripts() {
-     echo"<script>document.getElementsByTagName('html')[0].setAttribute('translate', 'no');</script>";
+        if (isset($_REQUEST['action']) && $_REQUEST['action'] == 'file-edit')
+        {
+          echo"<script>document.getElementsByTagName('html')[0].setAttribute('translate', 'no');</script>";
+        }
     }
 
     // update settings
@@ -241,13 +242,18 @@ class LocoAutoTranslate
    */
    function atlt_enqueue_scripts(){
     
-    wp_deregister_script('loco-js-editor');
-    // copy object
-    wp_add_inline_script( 'loco-translate-js-admin', 'var loco = window.locoScope;
-              var target={};
+        // load assets only on editor page
+    if (isset($_REQUEST['action']) && $_REQUEST['action'] == 'file-edit')
+     {
+         wp_deregister_script('loco-js-editor');
+        // copy object
+        wp_add_inline_script( 'loco-translate-js-admin', 'var loco = window.locoScope;
+                var target={};
               var returnedTarget = Object.assign(target, window.locoConf);
               window.conf=returnedTarget;' );
-    
+     }
+
+
     // load yandex widget 
     wp_register_script( 'atlt-yandex-widget', ATLT_URL.'assets/js/widget.js?widgetId=ytWidget&pageLang=en&widgetTheme=light&autoMode=false',array('jquery'),ATLT_VERSION, true);
 
@@ -261,12 +267,17 @@ class LocoAutoTranslate
             }else{
             // if PRO version is installed then load assets
             if(Helpers::proInstalled() && version_compare(ATLT_PRO_VERSION,'1.1', '>=')){
-                 wp_register_style('loco-addon-custom-css', ATLT_PRO_URL.'assets/css/custom.min.css',null, 
-            ATLT_VERSION,'all');
-                  wp_register_script( 'loco-addon-custom', ATLT_PRO_URL.'assets/js/custom.min.js', array('loco-translate-js-admin'),ATLT_PRO_VERSION, true);
-                  wp_register_script( 'custom-loco-js-editor', ATLT_PRO_URL.'assets/js/loco-js-editor.min.js', array('loco-translate-js-editor'),ATLT_PRO_VERSION, true);
-                  wp_register_script( 'sweet-alert', ATLT_PRO_URL.'assets/sweetalert/sweetalert.min.js', array('jquery'),ATLT_PRO_VERSION, true);
-            }else{
+                $key=Helpers::getLicenseKey();
+                if(Helpers::validKey( $key)){
+                    wp_register_style('loco-addon-custom-css', ATLT_PRO_URL.'assets/css/custom.min.css',null, 
+                ATLT_VERSION,'all');
+                    wp_register_script( 'loco-addon-custom', ATLT_PRO_URL.'assets/js/custom.min.js', array('loco-translate-js-admin'),ATLT_PRO_VERSION, true);
+                    wp_register_script( 'custom-loco-js-editor', ATLT_PRO_URL.'assets/js/loco-js-editor.min.js', array('loco-translate-js-editor'),ATLT_PRO_VERSION, true);
+                    wp_register_script( 'sweet-alert', ATLT_PRO_URL.'assets/sweetalert/sweetalert.min.js', array('jquery'),ATLT_PRO_VERSION, true);
+                }
+                }else{
+                wp_register_style('loco-addon-custom-css', ATLT_PRO_URL.'assets/css/custom.min.css',null, 
+                ATLT_VERSION,'all');
                   //  wp_register_script( 'loco-js-editor', ATLT_URL.'assets/js/loco-js-editor.js', array('loco-js-min-admin'),ATLT_VERSION, true);
                   wp_register_script( 'loco-addon-custom', ATLT_URL.'assets/js/custom.min.js', array('loco-translate-js-admin'),ATLT_VERSION, true);
                   wp_register_script( 'custom-loco-js-editor', ATLT_URL.'assets/js/loco-js-editor.min.js', array('loco-translate-js-editor'),ATLT_VERSION, true);
@@ -285,9 +296,7 @@ class LocoAutoTranslate
          if(Helpers::userType()=="pro"){
             wp_enqueue_script('sweet-alert');
          }
-
-         $status=Helpers::atltVerification();
-        
+    
          $extraData['preloader_path']=ATLT_URL.'/assets/images/preloader.gif';
          $extraData['gt_preview']=ATLT_URL.'/assets/images/powered-by-google.png';
          $extraData['dpl_preview']=ATLT_URL.'/assets/images/powered-by-deepl.png';
@@ -298,6 +307,45 @@ class LocoAutoTranslate
     }    
 }
 
+/**
+ * Show Admin notice to users for Rollback if compatibility issue is raised by other plugin.
+ * This function is unaccessable from non-admin users
+ */
+function atlt_plugins_compatibility_check(){
+   
+    $atlt = get_plugin_data(__FILE__, false);
+    $loco = get_plugin_data(  WP_PLUGIN_DIR . '/loco-translate/loco.php',false);
+    $pages = array('loco-plugin');
+
+    if( isset( $_GET['atlt_rollback'] ) && $_GET['atlt_rollback'] == true && version_compare($loco['Version'] ,'2.4.0','>' )){
+
+        $_POST['key'] = (isset( $_GET['hash'] ) && !empty( $_GET['hash'] ) ) ? $_GET['hash'] : null;
+        // forbid direct access.
+        if( $_POST['key'] == null ){
+            echo sprintf(__('<div class="error" style="padding:5px;margin-top:50px;">Nonce verification failed! Click to <a href="'. admin_url('admin.php?page='.$_GET['page']) . '">refresh</a> this page.</div>','loco-translate-addon'));
+            die();
+        }
+
+        require_once ATLT_PATH . 'includes/Helpers/Atlt_downloader.php';
+        $request = new Atlt_downloader();
+        echo $request->rollback( $url = 'https://downloads.wordpress.org/plugin/loco-translate.2.4.0.zip');
+
+        echo sprintf(__('<br/><br/><a href="'. admin_url('admin.php?page='.$_GET['page']) . '">%s</a>','loco-translate-addon' ),'Refresh this page' );
+        die();
+
+    }else if( (isset( $_REQUEST['action'] ) &&  $_REQUEST['action'] == 'file-edit' ) && version_compare($loco['Version'] ,'2.4.0','>' ) ){
+     
+        $plugin_name = $atlt['Name'];
+        // create nonce
+        $hash = wp_create_nonce('atlt_nounce_rollback_loco');
+        echo '<div class="notice notice-error" style="margin-top:50px;">' . 
+        sprintf(__('<p style="font-size:16px;"><strong>Notice: %s</strong> is currently compatible with Loco Translate official plugin version <strong>2.4.0</strong>. If you want to use this addon features then you can <a class="button button-primary" href="?page='.$_GET['page'].'&atlt_rollback=true&hash='.$hash.'" action="atlt_rollback" id="atlt_rollback240">Roll Back</a> Loco Translate official plugin to version 2.4.0 or you can just uninstall this addon to use Loco Translate latest version without this addon.<br/><br/><i>*We are working on an update to make <strong>Automatic Translate Addon For Loco Translate</strong> compatible with all future updates of Loco Translate official plugin and it will available soon.</i></p></div>', 
+        'loco-translate-addon') ,
+        $plugin_name ) ;
+          
+    }
+
+}
 
 /*
 |------------------------------------------------------

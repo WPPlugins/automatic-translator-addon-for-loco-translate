@@ -13,11 +13,11 @@ Automatic language translator add-on for Loco Translate official plugin to trans
 
 == Description ==
 
-> **Important Notice:-** This addon is only compatible with Loco Translate official plugin latest version(2.4.0 or upper). If you are using Loco Translate older version then update it to latest version to use this addon.
+> **Important Notice:-** This addon is currently only compatible with Loco Translate official plugin latest version(2.4.0). We are working on an update to make this addon compatible with all future updates of Loco Translate official plugin without any conflict, it will available soon.
 
 ### 🐦 Automatic Machine Translator Addon For Loco
 
-Install this plugin along with the famous **[Loco Translate](https://wordpress.org/plugins/loco-translate/)**(2.4.0+) plugin (**1,000,000+ Active Installations**) and automatically machine translate any WordPress plugin or theme translation files into any language.
+Install this plugin along with the famous **[Loco Translate](https://wordpress.org/plugins/loco-translate/)**(2.4.0) plugin (**1,000,000+ Active Installations**) and automatically machine translate any WordPress plugin or theme translation files into any language.
 
 ### 🤖 No Translate API Required! + Unlimited Translations!
 
@@ -54,10 +54,13 @@ Install this plugin along with the famous **[Loco Translate](https://wordpress.o
 (Yandex, Google & DeepL Support)
 * ✅ **Google Translate Widget Support:** Available
 * ✅ **DeepL Doc Translator Support:** Available
+(limited free docs translations / day or purchase DeepL Pro)
 * ✅ **Reset Translations:** Available
 * ✅ **Premium Support:** Quick Email Support
 (contact@coolplugins.net -**Support time:- 24-48 hours**)
 * **Buy Premium License:** [$18 - $88 🛒](https://locoaddon.com/addon/loco-automatic-translate-premium-license-key/#pricing)
+
+> DeepL Doc Translator has limitations for number of docs translations per day free of cost, you can purchase their pro license to increase this limit.
 
 **❗ Important Notice:** This addon only provides settings to use third party auto-translation widgets and services(Yandex, Google, DeepL etc.), it does not provide any translation service. So we don't guarantee 100% correctness, please check all translated text carefully before making it live on your production site. If any auto-translate provider stops providing auto-translation widget or service in future, in that case plugin will not support that translation provider.
 
@@ -134,9 +137,14 @@ There is no limit. Yes, you can translate unlimited characters without any API k
 
 == Changelog ==
 
+<strong>Version 2.0.1 | 07 AUG 2020</strong>
+<pre>
+Notice Added: Addon is currently compatible with only Loco Translate official plugin version 2.4.0, new compatible update will available soon.
+</pre>
+
 <strong>Version 2.0 | 31 JULY 2020</strong>
 <pre>
-Improved: Addon is now compatible with Loco Translate latest version (2.4.0 +)
+Improved: Addon is now compatible with only Loco Translate version 2.4.0
 Added: Yandex Page Translate Widget (unlimited translations without API)
 Removed: API settings panel (now you can use plugin without API key)
 Removed: IBM watson translator support

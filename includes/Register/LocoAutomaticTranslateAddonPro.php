@@ -269,7 +269,7 @@ require_once "LocoAutomaticTranslateAddonProBase.php";
                 <tr style="background:#fffb7a;font-weight: bold;">
                 <td>DeepL Doc Translator Support<br/><img style="border: 1px solid;" src="<?php echo ATLT_URL.'/assets/images/powered-by-deepl.png' ?>"/></td>
                 <td>❌ Not Available</td>
-                <td><span style="color:green;font-size:1.4em;">✔</span> Available</td>
+                <td><span style="color:green;font-size:1.4em;">✔</span> Available<br/><span style="font-size:11px;font-weight:bold;">(Limited Free Docs Translations / Day)</span></td>
                 </tr>
 
                 <tr>
@@ -289,6 +289,7 @@ require_once "LocoAutomaticTranslateAddonProBase.php";
                 <strong style="color:#e00b0b;">*Important Points</strong>
                 <ol>
                 <li>DeepL Translate provides better translations than Google, Yandex or other machine translation providers.<br/><a href="https://techcrunch.com/2017/08/29/deepl-schools-other-online-translators-with-clever-machine-learning/" target="_blank"><b>Read review by Techcrunch!</b></a></li>
+                <li>Currently DeepL Doc Translator provides limited number of free docs translations per day.<br/>You can purchase to <a href="https://www.deepl.com/pro?cta=homepage-free-trial#pricing" target="_blank">DeepL Pro</a> to increase this limit.</li>
                 <li>Currently automatic translate providers do not support HTML and special characters translations.<br/>So plugin will not translate any string that contains HTML or special characters.</li>
                 <li>If any auto-translation provider stops any of its free translation service then plugin will not<br/>support that translation service provider.</li>
                 </ol>
