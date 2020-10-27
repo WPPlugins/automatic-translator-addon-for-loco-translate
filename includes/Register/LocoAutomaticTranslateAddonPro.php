@@ -136,51 +136,68 @@ require_once "LocoAutomaticTranslateAddonProBase.php";
             <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
                 <input type="hidden" name="action" value="LocoAutomaticTranslateAddonPro_el_deactivate_license"/>
                 <div class="el-license-container">
-                    <h3 class="el-license-title"><i class="dashicons-before dashicons-star-filled"></i> <?php _e("Automatic Translate Addon For Loco Translate - Premium License Status",$this->slug);?> </h3>
-                    <hr>
-                    <ul class="el-license-info">
-                    <li>
-                        <div>
-                            <span class="el-license-info-title"><?php _e("License Status",$this->slug);?></span>
+                    <h3 class="el-license-title"><i class="dashicons-before dashicons-translation"></i> <?php _e("Automatic Translate Addon For Loco Translate - Premium License Status",$this->slug);?> </h3>
+                    <div class="el-license-content">
+                        <div class="el-license-form">
+                            <h3>Active License Status</h3>
+                            <ul class="el-license-info">
+                            <li>
+                                <div>
+                                    <span class="el-license-info-title"><?php _e("License Status",$this->slug);?></span>
 
-    			            <?php if ( $this->responseObj->is_valid ) : ?>
-                                <span class="el-license-valid"><?php _e("Valid",$this->slug);?></span>
-    			            <?php else : ?>
-                                <span class="el-license-valid"><?php _e("Invalid",$this->slug);?></span>
-    			            <?php endif; ?>
-                        </div>
-                    </li>
+                                    <?php if ( $this->responseObj->is_valid ) : ?>
+                                        <span class="el-license-valid"><?php _e("Valid",$this->slug);?></span>
+                                    <?php else : ?>
+                                        <span class="el-license-valid"><?php _e("Invalid",$this->slug);?></span>
+                                    <?php endif; ?>
+                                </div>
+                            </li>
 
-                    <li>
-                        <div>
-                            <span class="el-license-info-title"><?php _e("License Type",$this->slug);?></span>
-    			            <?php echo $this->responseObj->license_title; ?>
-                        </div>
-                    </li>
+                            <li>
+                                <div>
+                                    <span class="el-license-info-title"><?php _e("License Type",$this->slug);?></span>
+                                    <?php echo $this->responseObj->license_title; ?>
+                                </div>
+                            </li>
 
-                    <li>
-                        <div>
-                            <span class="el-license-info-title"><?php _e("License Expiry Date",$this->slug);?></span>
-    			            <?php echo $this->responseObj->expire_date; ?>
-                        </div>
-                    </li>
+                            <li>
+                                <div>
+                                    <span class="el-license-info-title"><?php _e("License Expiry Date",$this->slug);?></span>
+                                    <?php echo $this->responseObj->expire_date; ?>
+                                </div>
+                            </li>
 
-                    <li>
-                        <div>
-                            <span class="el-license-info-title"><?php _e("Support Expiry Date",$this->slug);?></span>
-    			            <?php echo $this->responseObj->support_end; ?>
-                        </div>
-                    </li>
-                        <li>
-                            <div>
-                                <span class="el-license-info-title"><?php _e("Your License Key",$this->slug);?></span>
-                                <span class="el-license-key"><?php echo esc_attr( substr($this->responseObj->license_key,0,9)."XXXXXXXX-XXXXXXXX".substr($this->responseObj->license_key,-9) ); ?></span>
+                            <li>
+                                <div>
+                                    <span class="el-license-info-title"><?php _e("Support Expiry Date",$this->slug);?></span>
+                                    <?php echo $this->responseObj->support_end; ?>
+                                </div>
+                            </li>
+                                <li>
+                                    <div>
+                                        <span class="el-license-info-title"><?php _e("Your License Key",$this->slug);?></span>
+                                        <span class="el-license-key"><?php echo esc_attr( substr($this->responseObj->license_key,0,9)."XXXXXXXX-XXXXXXXX".substr($this->responseObj->license_key,-9) ); ?></span>
+                                    </div>
+                                </li>
+                            </ul>
+                            <div class="el-license-active-btn">
+                                <?php wp_nonce_field( 'el-license' ); ?>
+                                <?php submit_button('Deactivate License'); ?>
                             </div>
-                        </li>
-                    </ul>
-                    <div class="el-license-active-btn">
-    				    <?php wp_nonce_field( 'el-license' ); ?>
-    				    <?php submit_button('Deactivate License'); ?>
+                        </div>
+                        <div class="el-license-textbox">
+                        <h3>Important Points</h3>
+                        <ol>
+                            <li>Please deactivate your license first before moving your website or changing domain.</li>
+                            <li>Plugin does not auto-translate any string that contains HTML and special characters.</li>
+                            <li>Currently DeepL Doc Translator provides limited number of free docs translations per day. You can purchase to <a href="https://www.deepl.com/pro?cta=homepage-free-trial#pricing" target="_blank">DeepL Pro</a> to increase this limit.</li>
+                            <li>If you have any issue or query, please <a href="https://locoaddon.com/support/" target="_blank">contact support</a>.</li>
+                        </ol>
+                        <div class="el-pluginby">
+                            Plugin by<br/>
+                            <a href="https://coolplugins.net" target="_blank"><img src="<?php echo ATLT_URL.'/assets/images/coolplugins-logo.png' ?>"/></a>
+                        </div>
+                        </div>
                     </div>
                 </div>
             </form>
@@ -192,110 +209,103 @@ require_once "LocoAutomaticTranslateAddonProBase.php";
         <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
     	    <input type="hidden" name="action" value="LocoAutomaticTranslateAddonPro_el_activate_license"/>
     	    <div class="el-license-container">
-    		    <h3 class="el-license-title"><i class="dashicons-before dashicons-star-filled"></i> <?php _e("Automatic Translate Addon For Loco Translate - Premium License",$this->slug);?></h3>
-    		    <hr>
-                <?php
-                if(!empty($this->showMessage) && !empty($this->licenseMessage)){
-                    ?>
-                    <div class="notice notice-error is-dismissible">
-                        <p><?php echo _e($this->licenseMessage,$this->slug); ?></p>
+    		    <h3 class="el-license-title"><i class="dashicons-before dashicons-translation"></i> <?php _e("Automatic Translate Addon For Loco Translate - Premium License",$this->slug);?></h3>
+                <div class="el-license-content">
+                    <div class="el-license-form">
+                        <h3>Activate Premium License</h3>
+                        <?php
+                        if(!empty($this->showMessage) && !empty($this->licenseMessage)){
+                            ?>
+                            <div class="notice notice-error is-dismissible">
+                                <p><?php echo _e($this->licenseMessage,$this->slug); ?></p>
+                            </div>
+                            <?php
+                        }
+                        ?>
+                        <!--Enter License Key Here START-->
+                        <div class="el-license-field">
+                            <label for="el_license_key"><?php _e("Enter License code",$this->slug);?></label>
+                            <input type="text" class="regular-text code" name="el_license_key" size="50" placeholder="xxxxxxxx-xxxxxxxx-xxxxxxxx-xxxxxxxx" required="required">
+                        </div>
+                        <div class="el-license-field">
+                            <label for="el_license_key"><?php _e("Email Address",$this->slug);?></label>
+                            <?php
+                                $purchaseEmail   = get_option( "LocoAutomaticTranslateAddonPro_lic_email", get_bloginfo( 'admin_email' ));
+                            ?>
+                            <input type="text" class="regular-text code" name="el_license_email" size="50" value="<?php echo sanitize_email($purchaseEmail); ?>" placeholder="" required="required">
+                            <div><small><?php _e("✅ I agree to share my purchase code and email for plugin verification and to receive future updates notifications!",$this->slug);?></small></div>
+                        </div>
+                        <div class="el-license-active-btn">
+                            <?php wp_nonce_field( 'el-license' ); ?>
+                            <?php submit_button('Activate'); ?>
+                        </div>
+                        <!--Enter License Key Here END-->
+                        <div>
+                        <strong style="color:#e00b0b;">*Important Points</strong>
+                        <ol>
+                        <li>DeepL Translate provides better translations than Google, Yandex or other machine translation providers. <a href="https://techcrunch.com/2017/08/29/deepl-schools-other-online-translators-with-clever-machine-learning/" target="_blank"><b>Read review by Techcrunch!</b></a></li>
+                        <li>Currently DeepL Doc Translator provides limited number of free docs translations per day. You can purchase to <a href="https://www.deepl.com/pro?cta=homepage-free-trial#pricing" target="_blank">DeepL Pro</a> to increase this limit.</li>
+                        <li>Automatic translate providers do not support HTML and special characters translations. So plugin will not translate any string that contains HTML or special characters.</li>
+                        <li>If any auto-translation provider stops any of its free translation service then plugin will not support that translation service provider.</li>
+                        </ol>
+                        </div>
+                        <br/>
+                        <a class="button button-primary" href='https://locoaddon.com/addon/loco-automatic-translate-premium-license-key/#pricing' target='_blank'>Buy Pro Plugin + License</a>
                     </div>
-                    <?php
-                }
-                ?>
-                <style>
-                table.loco-addon-license tr th, table.loco-addon-license tr td {
-                    border: 1px solid #bbb;
-                    padding: 12px;
-                    text-align: center;
-                }
-                table.loco-addon-license tr td strong img {
-                    height: 28px;
-                    width: auto;
-                    vertical-align: middle;
-                }
-                </style>
-                <!--Enter License Key Here START-->
-                <div class="el-license-field">
-    			    <label for="el_license_key"><?php _e("Enter License code",$this->slug);?></label>
-    			    <input type="text" class="regular-text code" name="el_license_key" size="50" placeholder="xxxxxxxx-xxxxxxxx-xxxxxxxx-xxxxxxxx" required="required">
-    		    </div>
-                <div class="el-license-field">
-                    <label for="el_license_key"><?php _e("Email Address",$this->slug);?></label>
-                    <?php
-                        $purchaseEmail   = get_option( "LocoAutomaticTranslateAddonPro_lic_email", get_bloginfo( 'admin_email' ));
-                    ?>
-                    <input type="text" class="regular-text code" name="el_license_email" size="50" value="<?php echo sanitize_email($purchaseEmail); ?>" placeholder="" required="required">
-                    <div><small><?php _e("✅ I agree to share my purchase code and email for plugin verification and to receive future updates notifications!",$this->slug);?></small></div>
+                    
+                    <div class="el-license-textbox">
+                        <h3>Compare Free vs Pro (<a href='https://locoaddon.com/addon/loco-automatic-translate-premium-license-key/#pricing' target='_blank'>Buy Pro Plugin + License</a>)</h3>
+                        <table class="loco-addon-license">
+                        
+                        <tr>
+                        <th>Features</th>
+                        <th>Free License</th>
+                        <th>Premium License</th>
+                        </tr>
+
+                        <tr>
+                        <td>Yandex Translate Widget Support<br/><img style="border: 1px solid;" src="<?php echo ATLT_URL.'/assets/images/powered-by-yandex.png' ?>"/></td>
+                        <td><span style="color:green;font-size:1.4em;">✔</span> Available</td>
+                        <td><span style="color:green;font-size:1.4em;">✔</span> Available</td>
+                        </tr>
+
+                        <tr>
+                        <td>Unlimited Translations</td>
+                        <td><span style="color:green;font-size:1.4em;">✔</span> Available<br/><span style="font-size:11px;font-weight:bold;">(Via Yandex Only)</span></td>
+                        <td><span style="color:green;font-size:1.4em;">✔</span> Available<br/><span style="font-size:11px;font-weight:bold;">(Via Yandex, Google & DeepL)</td>
+                        </tr>
+
+                        <tr>
+                        <td>No API Key Required</td>
+                        <td><span style="color:green;font-size:1.4em;">✔</span> API Not Required<br/><span style="font-size:11px;font-weight:bold;">(Only Yandex Support)</span></td>
+                        <td><span style="color:green;font-size:1.4em;">✔</span> API Not Required<br/><span style="font-size:11px;font-weight:bold;">(Yandex, Google & DeepL Support)</span></td>
+                        </tr>
+
+                        <tr style="background:#fffb7a;font-weight: bold;">
+                        <td>Google Translate Widget Support<br/><img style="border: 1px solid;" src="<?php echo ATLT_URL.'/assets/images/powered-by-google.png' ?>"/></td>
+                        <td>❌ Not Available</td>
+                        <td><span style="color:green;font-size:1.4em;">✔</span> Available<br/><span style="font-size:11px;font-weight:bold;">(Better than Yandex)</span></td>
+                        </tr>
+
+                        <tr style="background:#fffb7a;font-weight: bold;">
+                        <td>DeepL Doc Translator Support<br/><img style="border: 1px solid;" src="<?php echo ATLT_URL.'/assets/images/powered-by-deepl.png' ?>"/></td>
+                        <td>❌ Not Available</td>
+                        <td><span style="color:green;font-size:1.4em;">✔</span> Available<br/><span style="font-size:11px;font-weight:bold;">(Limited Free Docs Translations / Day)</span></td>
+                        </tr>
+
+                        <tr>
+                        <td><strong>Premium Support</strong></td>
+                        <td>❌ Not Available<br/><strong>(Support Time: 7 – 10 days)</strong></td>
+                        <td><span style="color:green;font-size:1.4em;">✔</span> Available<br/><strong>(Support Time: 24 - 48 Hrs)</strong></td>
+                        </tr>
+
+                        </table>
+                        <div class="el-pluginby">
+                            Plugin by<br/>
+                            <a href="https://coolplugins.net" target="_blank"><img src="<?php echo ATLT_URL.'/assets/images/coolplugins-logo.png' ?>"/></a>
+                        </div>
+                    </div>
                 </div>
-    		    <div class="el-license-active-btn">
-    			    <?php wp_nonce_field( 'el-license' ); ?>
-    			    <?php submit_button('Activate'); ?>
-    		    </div>
-                <!--Enter License Key Here END-->
-                <h3>Compare Free vs Pro (<a href='https://locoaddon.com/addon/loco-automatic-translate-premium-license-key/#pricing' target='_blank'>Buy Premium License Key</a>)</h3>
-                <table class="loco-addon-license">
-                
-                <tr>
-                <th>Features</th>
-                <th>Free License</th>
-                <th>Premium License</th>
-                </tr>
-
-                <tr>
-                <td>Yandex Translate Widget Support<br/><img style="border: 1px solid;" src="<?php echo ATLT_URL.'/assets/images/powered-by-yandex.png' ?>"/></td>
-                <td><span style="color:green;font-size:1.4em;">✔</span> Available</td>
-                <td><span style="color:green;font-size:1.4em;">✔</span> Available</td>
-                </tr>
-
-                <tr>
-                <td>Unlimited Translations</td>
-                <td><span style="color:green;font-size:1.4em;">✔</span> Available<br/><span style="font-size:11px;font-weight:bold;">(Via Yandex Only)</span></td>
-                <td><span style="color:green;font-size:1.4em;">✔</span> Available<br/><span style="font-size:11px;font-weight:bold;">(Via Yandex, Google & DeepL)</td>
-                </tr>
-
-                <tr>
-                <td>No API Key Required</td>
-                <td><span style="color:green;font-size:1.4em;">✔</span> API Not Required<br/><span style="font-size:11px;font-weight:bold;">(Only Yandex Support)</span></td>
-                <td><span style="color:green;font-size:1.4em;">✔</span> API Not Required<br/><span style="font-size:11px;font-weight:bold;">(Yandex, Google & DeepL Support)</span></td>
-                </tr>
-
-                <tr style="background:#fffb7a;font-weight: bold;">
-                <td>Google Translate Widget Support<br/><img style="border: 1px solid;" src="<?php echo ATLT_URL.'/assets/images/powered-by-google.png' ?>"/></td>
-                <td>❌ Not Available</td>
-                <td><span style="color:green;font-size:1.4em;">✔</span> Available<br/><span style="font-size:11px;font-weight:bold;">(Better than Yandex)</span></td>
-                </tr>
-
-                <tr style="background:#fffb7a;font-weight: bold;">
-                <td>DeepL Doc Translator Support<br/><img style="border: 1px solid;" src="<?php echo ATLT_URL.'/assets/images/powered-by-deepl.png' ?>"/></td>
-                <td>❌ Not Available</td>
-                <td><span style="color:green;font-size:1.4em;">✔</span> Available<br/><span style="font-size:11px;font-weight:bold;">(Limited Free Docs Translations / Day)</span></td>
-                </tr>
-
-                <tr>
-                <td><strong>Reset Translations</strong></td>
-                <td>❌ Not Available</td>
-                <td><span style="color:green;font-size:1.4em;">✔</span> Available</td>
-                </tr>
-
-                <tr>
-                <td><strong>Premium Support</strong></td>
-                <td>❌ Not Available<br/><strong>(Support Time: 7 – 10 days)</strong></td>
-                <td><span style="color:green;font-size:1.4em;">✔</span> Available<br/><strong>(Support Time: 24 - 48 Hrs)</strong></td>
-                </tr>
-
-                </table>
-                <div>
-                <strong style="color:#e00b0b;">*Important Points</strong>
-                <ol>
-                <li>DeepL Translate provides better translations than Google, Yandex or other machine translation providers.<br/><a href="https://techcrunch.com/2017/08/29/deepl-schools-other-online-translators-with-clever-machine-learning/" target="_blank"><b>Read review by Techcrunch!</b></a></li>
-                <li>Currently DeepL Doc Translator provides limited number of free docs translations per day.<br/>You can purchase to <a href="https://www.deepl.com/pro?cta=homepage-free-trial#pricing" target="_blank">DeepL Pro</a> to increase this limit.</li>
-                <li>Currently automatic translate providers do not support HTML and special characters translations.<br/>So plugin will not translate any string that contains HTML or special characters.</li>
-                <li>If any auto-translation provider stops any of its free translation service then plugin will not<br/>support that translation service provider.</li>
-                </ol>
-                </div>
-                <br/>
-                <a class="button button-primary" href='https://locoaddon.com/addon/loco-automatic-translate-premium-license-key/#pricing' target='_blank'>Buy Premium License Key</a>
     	    </div>
         </form>
     	    <?php

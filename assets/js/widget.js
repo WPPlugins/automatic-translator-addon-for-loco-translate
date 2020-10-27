@@ -110,6 +110,7 @@
         }, false);
 
         form.addEventListener('change', function (event) {
+            alert("form change state");
             var target = event.target;
             if (target.checked) {
                 self.onChange(target.value);
@@ -202,10 +203,11 @@
         };
 
         select.onChange = function (lang) {
+         
             storage.setValue('lang', lang);
             rightButton.setText(lang);
             self.setState('invalid', lang === pageLang);
-           updatePopupSettings();
+          // updatePopupSettings();
         };
 
         select.onHiddenChange = function (hidden) {
@@ -258,11 +260,13 @@
                     break;
             }
         });
+
+        // custom code
         function updatePopupSettings(){
             var container=$("#atlt_strings_model");
             container.find(".string_container").scrollTop(0);
             var scrollHeight=  container.find('.string_container').get(0).scrollHeight;
-            var scrollSpeed=1000;
+            var scrollSpeed=800;
             if(scrollHeight > scrollSpeed){
                 scrollSpeed = scrollHeight;
             }
@@ -299,8 +303,8 @@
             }
             else{
                 setTimeout(() => {
-                    container.find(".save_it").prop("disabled",false);
-                    container.find(".ytstats").fadeIn("slow");
+               //     container.find(".save_it").prop("disabled",false);
+             //       container.find(".ytstats").fadeIn("slow");
                 }, 2000);
             }
         }
@@ -327,8 +331,22 @@
             select.setHidden(true);
         };
    //   defaultLang = storage.getValue('lang') || userLang;
-   var defaultcode = window.conf.locale.lang?window.conf.locale.lang:null;
-         defaultLang =  defaultcode;
+        if(window.locoConf.conf!=undefined){
+            var defaultcode = window.locoConf.conf.locale.lang?window.locoConf.conf.locale.lang:null;
+        }
+   switch(defaultcode){
+    case 'nb':
+        defaultLang='no';
+        break;
+
+        case 'nn':
+            defaultLang='no';
+          break;
+          default:
+            defaultLang= defaultcode;
+             break;
+  }
+//    defaultLang =  defaultcode;
         if (defaultLang) {
             select.setValue(defaultLang);
             active = storage.getValue('active');

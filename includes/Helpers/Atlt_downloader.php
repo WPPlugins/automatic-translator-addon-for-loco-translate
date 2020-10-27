@@ -16,7 +16,7 @@ namespace LocoAutoTranslateAddon\Helpers;
 
  class Atlt_downloader extends \Plugin_Upgrader{
 
-    public function rollback($url = null){
+    public function rollback($url = null, $response = 'Plugin updated successful!'){
         
         $key = ( isset( $_POST['key'] ) && !empty( $_POST['key'] ) ) ? $_POST['key'] : null;
 
@@ -48,6 +48,6 @@ namespace LocoAutoTranslateAddon\Helpers;
         if ( ! $this->result || is_wp_error( $this->result ) ) {
             return $this->result;
         }
-        return 'Loco Translate rollback successful!';
+        return $response;
     }
  }
