@@ -30,10 +30,10 @@
 
      // integrates auto traslator button in editor
      function newaddAutoTranslationBtn() {
-         if ($("#loco-toolbar").find("#cool-auto-translate-btn").length > 0) {
-             $("#loco-toolbar").find("#cool-auto-translate-btn").remove();
+         if ($("#loco-editor nav").find("#cool-auto-translate-btn").length > 0) {
+             $("#loco-editor nav").find("#cool-auto-translate-btn").remove();
          }
-         const locoActions = $("#loco-toolbar").find("#loco-actions");
+         const locoActions = $("#loco-editor nav").find("#loco-actions");
          const proActiveBtn = '<fieldset><button id="cool-auto-translate-btn" class="button has-icon icon-translate">Auto Translate</button></fieldset>';
          locoActions.append(proActiveBtn);
      }
@@ -200,7 +200,7 @@
                   Loco Automatic Translate Addon</a>
                 </strong>     
               </div>
-  
+ 
             </div>
               <div class="notice inline notice-info is-dismissible">Plugin will not translate any strings with HTML or special characters because Yandex Translator currently
                does not support HTML and special characters translations. 
@@ -340,7 +340,7 @@
          };
          jQuery.post(ajaxUrl, data, function(response) {
           
-             $('#loco-toolbar').find('button').each(function(i, el) {
+             $('#loco-editor nav').find('button').each(function(i, el) {
                  var id = el.getAttribute('data-loco');
                  if (id == "auto") {
                      $(el).trigger("click");
@@ -391,25 +391,26 @@
 
          $("html").addClass("merge-translations");
          var checkModal = setInterval(function() {
-             if ($('.loco-modal').length && String($(".loco-modal").attr("style")).indexOf("block") > -1) {
+             if ($('.loco-modal #loco-apis-batch').length && String($(".loco-modal").attr("style")).indexOf("block") > -1) {
                  $("html").removeClass("merge-translations");
                  $("select#auto-api").hide();
-                 $("#loco-auto a.icon-help").hide();
-                 $("#loco-auto #loco-job-progress").hide();
+                 $("#loco-apis-batch a.icon-help").hide();
+                 $("#loco-apis-batch a.icon-group").hide();
+                 $("#loco-apis-batch #loco-job-progress").hide();
                  $("select#auto-api option[value='loco_auto']").prop("selected", "selected");
                  //$("select#auto-api option[value='loco_auto']").attr("selected", "selected");
                  $("select#auto-api").val($("select#auto-api option[value='loco_auto']").val());
                  $(".loco-modal .ui-dialog-titlebar .ui-dialog-title").html("Step 3 - Add Translations into Editor and Save");
-                 $("#loco-auto button.button-primary span").html("Start Adding Process");
+                 $("#loco-apis-batch button.button-primary span").html("Start Adding Process");
                 
-                $("#loco-auto button.button-primary").on("click",function(){
+                $("#loco-apis-batch button.button-primary").on("click",function(){
                      $(this).find('span').html("Adding...");
                  }); 
 
                  $(".loco-modal").addClass("addtranslations");
                  $('.noapiadded').remove();
-                 $(".loco-modal #loco-auto form").show();
-                 $(".loco-modal #loco-auto").removeClass("loco-alert");
+                 $(".loco-modal #loco-apis-batch form").show();
+                 $(".loco-modal #loco-apis-batch").removeClass("loco-alert");
                  clearInterval(checkModal);
              }
          }, 100); // check every 100ms
@@ -418,29 +419,30 @@
      //Click on Loco Default Auto Button
      $("button.icon-robot[data-loco='auto']").on("click", function(e) {
          if (e.originalEvent !== undefined) {
-             $(".loco-modal").removeClass("addtranslations");
-             $("select#auto-api").show();
-             $("#loco-auto a.icon-help").show();
-             $("#loco-auto #loco-job-progress").show();
-             $(".loco-modal .ui-dialog-titlebar .ui-dialog-title").html("Auto-translate this file");
-             $("#loco-auto button.button-primary span").html("Translate");
-             var opt = 0;
-             setTimeout(function() {
-                 $('select#auto-api option').each(function() {
-                     opt = opt + 1;
-                 });
-                 if (opt == 1) {
-                     $('.noapiadded').remove();
-                     $(".loco-modal #loco-auto").removeClass("loco-alert");
-                     $(".loco-modal #loco-auto form").hide();
-                     $(".loco-modal #loco-auto").addClass("loco-alert");
-                     $(".loco-modal .ui-dialog-titlebar .ui-dialog-title").html("No translation APIs configured");
-                     $(".loco-modal #loco-auto").append("<div class='noapiadded'><p>Add automatic translation services in the plugin settings.<br>or<br>Use <strong>Auto Translate</strong> addon button.</p><nav><a href='http://locotranslate.local/wp-admin/admin.php?page=loco-config&amp;action=apis' class='has-icon icon-cog'>Settings</a><a href='https://localise.biz/wordpress/plugin/manual/providers?utm_medium=plugin&amp;utm_campaign=wp&amp;utm_source=admin&amp;utm_content=plugin-file-edit' class='has-icon icon-help' target='_blank'>Help</a></nav></div>");
-                 } else {
-                     //$("select#auto-api option:nth-child(2)").prop("selected", "selected");
-                     //$("select#auto-api").val($("select#auto-api option:nth-child(2)").val());
-                 }
-             }, 400);
+            var checkModal = setInterval(function() {
+                if ($('.loco-modal #loco-apis-batch').length && String($(".loco-modal").attr("style")).indexOf("block") > -1) {
+                    $(".loco-modal").removeClass("addtranslations");
+                    $("select#auto-api").show();
+                    $("#loco-apis-batch a.icon-help").show(); //Show help button again.
+                    $("#loco-apis-batch a.icon-group").show(); //Show human button again.
+                    $("#loco-apis-batch #loco-job-progress").show(); //Show translation status again.
+                    $(".loco-modal .ui-dialog-titlebar .ui-dialog-title").html("Auto-translate this file");
+                    $("#loco-apis-batch button.button-primary span").html("Translate");
+                    var opt = 0;
+                    $('select#auto-api option').each(function() {
+                        opt = opt + 1;
+                    });
+                    if (opt == 1) {
+                        $('.noapiadded').remove();
+                        $(".loco-modal #loco-apis-batch").removeClass("loco-alert");
+                        $(".loco-modal #loco-apis-batch form").hide();
+                        $(".loco-modal #loco-apis-batch").addClass("loco-alert");
+                        $(".loco-modal .ui-dialog-titlebar .ui-dialog-title").html("No translation APIs configured");
+                        $(".loco-modal #loco-apis-batch").append("<div class='noapiadded'><p>Add automatic translation services in the plugin settings.<br>or<br>Use <strong>Auto Translate</strong> addon button.</p><nav><a href='http://locotranslate.local/wp-admin/admin.php?page=loco-config&amp;action=apis' class='button button-link has-icon icon-cog'>Settings</a><a href='https://localise.biz/wordpress/plugin/manual/providers' class='button button-link has-icon icon-help' target='_blank'>Help</a><a href='https://localise.biz/wordpress/translation?l=de-DE' class='button button-link has-icon icon-group' target='_blank'>Need a human?</a></nav></div>");
+                    }
+                    clearInterval(checkModal);
+                }
+            }, 100); // check every 100ms         
          }
      });
 

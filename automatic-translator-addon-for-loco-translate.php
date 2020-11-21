@@ -2,9 +2,9 @@
 /*
 Plugin Name:Automatic Translate Addon For Loco Translate
 Description:Auto language translator add-on for Loco Translate official plugin version 2.4.0 to translate plugins and themes translation files into any language via fully automatic machine translations via Yandex Translate Widget.
-Version:2.1
+Version:2.1.1
 License:GPL2
-Text Domain:loco-translate-addon
+Text Domain:automatic-translator-addon-for-loco-translate
 Domain Path:languages
 Author:Cool Plugins
 Author URI:https://coolplugins.net/
@@ -14,7 +14,7 @@ use LocoAutoTranslateAddon\Helpers\Helpers;
 use LocoAutoTranslateAddon\Helpers\Atlt_downloader;
  /**
  * @package Loco Automatic Translate Addon
- * @version 2.1
+ * @version 2.1.1
  */
 if (!defined('ABSPATH')) {
     die('WordPress Environment Not Found!');
@@ -23,7 +23,7 @@ if (!defined('ABSPATH')) {
 define('ATLT_FILE', __FILE__);
 define('ATLT_URL', plugin_dir_url(ATLT_FILE));
 define('ATLT_PATH', plugin_dir_path(ATLT_FILE));
-define('ATLT_VERSION', '2.1');
+define('ATLT_VERSION', '2.1.1');
 
 class LocoAutoTranslate
 {
@@ -164,7 +164,7 @@ class LocoAutoTranslate
         $plugin_info = get_plugin_data(__FILE__, true, true);
         echo '<div class="error"><p>' . 
         sprintf(__('In order to use <strong>%s</strong> (version <strong>%s</strong>), Please update <a href="%s" class="thickbox" title="%s">%s</a> official plugin to a latest version (2.4.0 or upper)', 
-        'loco-translate-addon'),
+        'automatic-translator-addon-for-loco-translate'),
          $plugin_info['Name'], $plugin_info['Version'], esc_url($url),
           esc_attr($title), esc_attr($title)) . '.</p></div>';
 
@@ -181,7 +181,7 @@ class LocoAutoTranslate
       if (!function_exists('loco_plugin_self')) {
          add_action('admin_notices', array($this, 'atlt_plugin_required_admin_notice'));
       }
-      load_plugin_textdomain('loco-translate-addon', false, basename(dirname(__FILE__)) . '/languages/');
+      load_plugin_textdomain('automatic-translator-addon-for-loco-translate', false, basename(dirname(__FILE__)) . '/languages/');
    }
 
     /*
@@ -228,7 +228,7 @@ class LocoAutoTranslate
         $plugin_info = get_plugin_data(__FILE__, true, true);
         echo '<div class="error"><p>' . 
         sprintf(__('In order to use <strong>%s</strong> plugin, please install and activate the latest version  of <a href="%s" class="thickbox" title="%s">%s</a>', 
-        'loco-translate-addon'),
+        'automatic-translator-addon-for-loco-translate'),
          $plugin_info['Name'], esc_url($url),
           esc_attr($title), esc_attr($title)) . '.</p></div>';
 
@@ -262,7 +262,7 @@ class LocoAutoTranslate
                 }     
 
             }else{
-                wp_register_script( 'loco-addon-custom', ATLT_URL.'assets/js/custom.min.js', array('loco-translate-js-admin'),ATLT_VERSION, true);
+                wp_register_script( 'loco-addon-custom', ATLT_URL.'assets/js/custom.js', array('loco-translate-js-admin'),ATLT_VERSION, true);
                 wp_enqueue_script('loco-addon-custom');
                 wp_register_style('loco-addon-custom-css', ATLT_URL.'assets/css/custom.min.css',null, 
                 ATLT_VERSION,'all');
@@ -304,12 +304,12 @@ function atlt_plugins_compatibility_check(){
     $loco = get_plugin_data(  WP_PLUGIN_DIR . '/loco-translate/loco.php',false);
     $pages = array('loco-plugin');
 
-    if( isset( $_GET['atlt_update'] ) && $_GET['atlt_update'] == true && version_compare($loco['Version'] ,'2.4.3','<' )){
+    if( isset( $_GET['atlt_update'] ) && $_GET['atlt_update'] == true && version_compare($loco['Version'] ,'2.4.4','<' )){
 
         $_POST['key'] = (isset( $_GET['hash'] ) && !empty( $_GET['hash'] ) ) ? $_GET['hash'] : null;
         // forbid direct access.
         if( $_POST['key'] == null ){
-            echo sprintf(__('<div class="error" style="padding:5px;margin-top:50px;">Nonce verification failed! Click to <a href="'. admin_url('admin.php?page='.$_GET['page']) . '">refresh</a> this page.</div>','loco-translate-addon'));
+            echo sprintf(__('<div class="error" style="padding:5px;margin-top:50px;">Nonce verification failed! Click to <a href="'. admin_url('admin.php?page='.$_GET['page']) . '">refresh</a> this page.</div>','automatic-translator-addon-for-loco-translate'));
             die();
         }
         $response = wp_remote_get("https://api.wordpress.org/plugins/info/1.2/?action=plugin_information&request[slug]=loco-translate", array('timeout'=>300) );
@@ -323,10 +323,10 @@ function atlt_plugins_compatibility_check(){
         $request = new Atlt_downloader();
         echo $request->rollback( $upgrade_link, "Loco Translate updated successful!" );
 
-        echo sprintf(__('<br/><br/><a href="'. admin_url('admin.php?page='.$_GET['page']) . '">%s</a>','loco-translate-addon' ),'Refresh this page' );
+        echo sprintf(__('<br/><br/><a href="'. admin_url('admin.php?page='.$_GET['page']) . '">%s</a>','automatic-translator-addon-for-loco-translate' ),'Refresh this page' );
         die();
 
-    }else if( (isset( $_REQUEST['action'] ) &&  $_REQUEST['action'] == 'file-edit' ) && version_compare($loco['Version'] ,'2.4.3','<' ) ){
+    }else if( (isset( $_REQUEST['action'] ) &&  $_REQUEST['action'] == 'file-edit' ) && version_compare($loco['Version'] ,'2.4.4','<' ) ){
      
         $plugin_name = $atlt['Name'];
         // create nonce
@@ -334,9 +334,9 @@ function atlt_plugins_compatibility_check(){
         $url = admin_url( "admin.php?page=".$_GET['page']."&atlt_update=true&hash=" . $hash );
         echo '<div class="notice notice-error" style="margin-top:50px;">' . 
         sprintf(__('<p style="font-size:16px;">
-        <strong>Notice: %s</strong> is only compatible with Loco Translate latest version 2.4.3 or higher.
+        <strong>Notice: %s</strong> is only compatible with Loco Translate latest version 2.4.4 or higher.
         </br><a class="button button-primary" href="'.$url.'" action="atlt_update" id="atlt_update">Update</a> Loco Translate official plugin to latest version to use this addon.</p></div>', 
-        'loco-translate-addon') ,
+        'automatic-translator-addon-for-loco-translate') ,
         $plugin_name ) ;
           
     }

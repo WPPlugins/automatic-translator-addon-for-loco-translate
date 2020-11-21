@@ -315,6 +315,6 @@ html.merge-translations:before {
     padding-top: 50px;
 }
 
-.ui-dialog.loco-modal.ui-draggable.addtranslations {
+.ui-dialog.loco-modal.addtranslations {
     border: 6px solid #5cb85c;
 }
