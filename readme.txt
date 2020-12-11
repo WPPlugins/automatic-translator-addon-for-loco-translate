@@ -3,7 +3,7 @@ Contributors: narinder-singh, satindersingh
 Donate link: https://paypal.me/CoolPlugins/10USD/
 Tags: translate, translation, translator, localization, language, translations, loco, loco translate, loco addon, google translate, deepl
 Requires at least: 4.5
-Tested up to: 5.5.1
+Tested up to: 5.5.3
 Requires PHP: 5.6
 Stable tag: trunk
 License: GPLv2 or later
@@ -13,7 +13,7 @@ Automatic language translator add-on for Loco Translate official plugin to trans
 
 == Description ==
 
-> **Important Notice:-** This plugin works as an auto-translate addon for Loco Translate official plugin latest version(2.4.4 or higher).
+> **Important Notice:-** This plugin works as an auto-translate addon for Loco Translate official plugin latest version(2.4.6 or higher).
 
 ### 🐦 Automatic Machine Translator Addon For Loco
 
@@ -134,6 +134,10 @@ There is no limit. Yes, you can translate unlimited characters without any API k
 5. Premium License Pricing 
 
 == Changelog ==
+<strong>Version 2.1.2 | 21 NOV 2020</strong>
+<pre>
+Fixed: Compatibility issues with Loco Translate 2.4.6
+</pre>
 <strong>Version 2.1.1 | 27 OCT 2020</strong>
 <pre>
 Fixed: Compatibility issues with Loco Translate 2.4.4

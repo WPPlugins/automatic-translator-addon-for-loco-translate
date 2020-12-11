@@ -2,7 +2,7 @@
 /*
 Plugin Name:Automatic Translate Addon For Loco Translate
 Description:Auto language translator add-on for Loco Translate official plugin version 2.4.0 to translate plugins and themes translation files into any language via fully automatic machine translations via Yandex Translate Widget.
-Version:2.1.1
+Version:2.1.2
 License:GPL2
 Text Domain:automatic-translator-addon-for-loco-translate
 Domain Path:languages
@@ -14,7 +14,7 @@ use LocoAutoTranslateAddon\Helpers\Helpers;
 use LocoAutoTranslateAddon\Helpers\Atlt_downloader;
  /**
  * @package Loco Automatic Translate Addon
- * @version 2.1.1
+ * @version 2.1.2
  */
 if (!defined('ABSPATH')) {
     die('WordPress Environment Not Found!');
@@ -23,7 +23,7 @@ if (!defined('ABSPATH')) {
 define('ATLT_FILE', __FILE__);
 define('ATLT_URL', plugin_dir_url(ATLT_FILE));
 define('ATLT_PATH', plugin_dir_path(ATLT_FILE));
-define('ATLT_VERSION', '2.1.1');
+define('ATLT_VERSION', '2.1.2');
 
 class LocoAutoTranslate
 {
@@ -254,7 +254,7 @@ class LocoAutoTranslate
                     $key=Helpers::getLicenseKey();
                     if(Helpers::validKey( $key)){
                         wp_register_script( 'loco-addon-custom', ATLT_PRO_URL.'assets/js/custom.min.js',
-                         array('loco-translate-js-admin'),ATLT_PRO_VERSION, true);
+                         array('loco-translate-admin'),ATLT_PRO_VERSION, true);
                         wp_enqueue_script('loco-addon-custom');
                         wp_register_style('loco-addon-custom-css', ATLT_PRO_URL.'assets/css/custom.min.css',null, 
                         ATLT_PRO_VERSION,'all');
@@ -262,19 +262,19 @@ class LocoAutoTranslate
                 }     
 
             }else{
-                wp_register_script( 'loco-addon-custom', ATLT_URL.'assets/js/custom.js', array('loco-translate-js-admin'),ATLT_VERSION, true);
+                wp_register_script( 'loco-addon-custom', ATLT_URL.'assets/js/custom.js', array('loco-translate-admin'),ATLT_VERSION, true);
                 wp_enqueue_script('loco-addon-custom');
                 wp_register_style('loco-addon-custom-css', ATLT_URL.'assets/css/custom.min.css',null, 
                 ATLT_VERSION,'all');
             }
          
 
-          wp_register_script( 'loco-addon-custom', ATLT_URL.'assets/js/custom.min.js', array('loco-translate-js-admin'),ATLT_VERSION, true);
+          wp_register_script( 'loco-addon-custom', ATLT_URL.'assets/js/custom.min.js', array('loco-translate-admin'),ATLT_VERSION, true);
           wp_enqueue_script('loco-addon-custom');
           wp_register_style('loco-addon-custom-css', ATLT_URL.'assets/css/custom.min.css',null, 
           ATLT_VERSION,'all');
             // load yandex widget 
-            wp_register_script( 'atlt-yandex-widget', ATLT_URL.'assets/js/widget.js?widgetId=ytWidget&pageLang=en&widgetTheme=light&autoMode=false',array('loco-translate-js-admin'),ATLT_VERSION, true);
+            wp_register_script( 'atlt-yandex-widget', ATLT_URL.'assets/js/widget.js?widgetId=ytWidget&pageLang=en&widgetTheme=light&autoMode=false',array('loco-translate-admin'),ATLT_VERSION, true);
             wp_enqueue_script('atlt-yandex-widget');
             wp_enqueue_style('loco-addon-custom-css');
         
@@ -287,7 +287,7 @@ class LocoAutoTranslate
                
                 wp_localize_script('loco-addon-custom', 'extradata', $extraData);
                 // copy object
-                wp_add_inline_script( 'loco-translate-js-admin', '
+                wp_add_inline_script( 'loco-translate-admin', '
                 var returnedTarget = JSON.parse(JSON.stringify(window.loco));
                 window.locoConf=returnedTarget;' );
         }
