@@ -1,9 +1,9 @@
-﻿=== Automatic Translate Addon For Loco Translate ===
+=== Automatic Translate Addon For Loco Translate ===
 Contributors: narinder-singh, satindersingh
 Donate link: https://paypal.me/CoolPlugins/10USD/
 Tags: translate, translation, translator, localization, language, translations, loco, loco translate, loco addon, google translate, deepl
 Requires at least: 4.5
-Tested up to: 5.5.3
+Tested up to: 5.7
 Requires PHP: 5.6
 Stable tag: trunk
 License: GPLv2 or later
@@ -13,11 +13,11 @@ Automatic language translator add-on for Loco Translate official plugin to trans
 
 == Description ==
 
-> **Important Notice:-** This plugin works as an auto-translate addon for Loco Translate official plugin latest version(2.4.6 or higher).
+> **Important Notice:-** This plugin works as an auto-translate addon for Loco Translate official plugin latest version(2.4.4 or higher).
 
 ### 🐦 Automatic Machine Translator Addon For Loco
 
-Install this plugin along with the famous **[Loco Translate](https://wordpress.org/plugins/loco-translate/)** plugin (**1,000,000+ Active Installations**) and automatically machine translate any WordPress plugin or theme translation files into any language.
+Install this plugin along with the famous **[Loco Translate](https://wordpress.org/plugins/loco-translate/)** plugin (**1,000,000+ Active Installations**) and automatically machine translates any WordPress plugin or theme translation files into any language.
 
 ### 🤖 No Translate API Required! + Unlimited Translations!
 
@@ -29,7 +29,7 @@ Install this plugin along with the famous **[Loco Translate](https://wordpress.o
 
 * One-click translate any plugin or theme all translatable strings. It will only translate plain text strings means if a string will contain HTML or special character then it will skipped from automatic translations.
 * You can automatic translate **unlimited characters** free of cost without any API key. You just need to install this addon and click on translate button to translate any plugin or theme strings.
-* After auto translations, you can manually edit any machine translated string inside Loco build-in editor.
+* After auto translations, you can manually edit any machine translated string inside Loco built-in editor.
 
 > “If you spend too much time thinking about a thing, you'll never get it done. Stop wasting time, complete work smartly & quickly!”
 
@@ -64,7 +64,7 @@ Install this plugin along with the famous **[Loco Translate](https://wordpress.o
 
 **🎬 Unlimited Translations(no API) - Pro Version Video**
 
-https://youtu.be/RkVwHB3hppo
+https://www.youtube.com/watch?v=UdT6lRg_IHA&t=185s
 
 > “Many people make the mistake of saving money by wasting time.”
 
@@ -134,6 +134,11 @@ There is no limit. Yes, you can translate unlimited characters without any API k
 5. Premium License Pricing 
 
 == Changelog ==
+<strong>Version 2.1.3 | 11 DEC 2020 </strong>
+<pre>
+Fixed: Compatibility issues with  WordPress 5.6
+Fixed: unable to save string issue with WordPress 5.6 version
+</pre>
 <strong>Version 2.1.2 | 21 NOV 2020</strong>
 <pre>
 Fixed: Compatibility issues with Loco Translate 2.4.6

@@ -391,7 +391,7 @@
 
          $("html").addClass("merge-translations");
          var checkModal = setInterval(function() {
-             if ($('.loco-modal #loco-apis-batch').length && String($(".loco-modal").attr("style")).indexOf("block") > -1) {
+             if ($('.loco-modal #loco-apis-batch').length || String($(".loco-modal").attr("style")).indexOf("none") <= -1) {
                  $("html").removeClass("merge-translations");
                  $("select#auto-api").hide();
                  $("#loco-apis-batch a.icon-help").hide();
@@ -420,7 +420,8 @@
      $("button.icon-robot[data-loco='auto']").on("click", function(e) {
          if (e.originalEvent !== undefined) {
             var checkModal = setInterval(function() {
-                if ($('.loco-modal #loco-apis-batch').length && String($(".loco-modal").attr("style")).indexOf("block") > -1) {
+                //if ($('.loco-modal #loco-apis-batch').length || String($(".loco-modal").attr("style")).indexOf("block") > -1) {
+                    if ($('.loco-modal #loco-apis-batch').length && String($(".loco-modal").attr("style")).indexOf("none") <= -1){
                     $(".loco-modal").removeClass("addtranslations");
                     $("select#auto-api").show();
                     $("#loco-apis-batch a.icon-help").show(); //Show help button again.
