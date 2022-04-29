@@ -3,8 +3,9 @@ Contributors: narinder-singh, satindersingh
 Donate link: https://paypal.me/CoolPlugins/10USD/
 Tags: translate, translation, translator, localization, language, translations, loco, loco translate, loco addon, google translate, deepl
 Requires at least: 4.5
-Tested up to: 5.7
+Tested up to: 5.9
 Requires PHP: 5.6
+Loco Translate:2.5.8
 Stable tag: trunk
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -18,6 +19,8 @@ Automatic language translator add-on for Loco Translate official plugin to trans
 ### 🐦 Automatic Machine Translator Addon For Loco
 
 Install this plugin along with the famous **[Loco Translate](https://wordpress.org/plugins/loco-translate/)** plugin (**1,000,000+ Active Installations**) and automatically machine translates any WordPress plugin or theme translation files into any language.
+
+https://www.youtube.com/watch?v=yBYugUHzwbQ
 
 ### 🤖 No Translate API Required! + Unlimited Translations!
 
@@ -56,7 +59,7 @@ Install this plugin along with the famous **[Loco Translate](https://wordpress.o
 (Limited free docs translations / day or purchase DeepL Pro)
 * ✅ **Premium Support:** Quick Email Support
 (contact@coolplugins.net -**Support time:- 24-48 hours**)
-* **Buy Premium License:** [$18 - $88 🛒](https://locoaddon.com/addon/loco-automatic-translate-premium-license-key/#pricing)
+* **Premium License:** [Buy Now 🛒](https://locoaddon.com/addon/loco-automatic-translate-premium-license-key/#pricing)
 
 > DeepL Doc Translator provides limited number of free docs translations per day, you can purchase their pro license to increase this limit.
 
@@ -134,6 +137,21 @@ There is no limit. Yes, you can translate unlimited characters without any API k
 5. Premium License Pricing 
 
 == Changelog ==
+<strong>Version 2.2.3 | 05/10/2021 </strong>
+<pre>
+Fixed:License notice issue
+</pre>
+<strong>Version 2.2.2 | 27/04/2021 </strong>
+<pre>
+Fixed:Minor ID bug fixes
+</pre>
+<strong>Version 2.2 | 17/04/2021 </strong>
+<pre>
+Added:Updated Yandex new translation API
+Fixed:unable to translate issue with Yandex
+Improved:tested upto WordPress 5.7
+</pre>
+
 <strong>Version 2.1.3 | 11 DEC 2020 </strong>
 <pre>
 Fixed: Compatibility issues with  WordPress 5.6
