@@ -1,11 +1,11 @@
-(function($, win, doc, nav, params, namespace, undefined) {
+(function ($, win, doc, nav, params, namespace, undefined) {
     'use strict';
 
     var util = {
         keycode: {
             ESCAPE: 27
         },
-        getRequest: function() {
+        getRequest: function () {
             if (win.XDomainRequest) {
                 return new win.XDomainRequest();
             }
@@ -14,7 +14,7 @@
             }
             return null;
         },
-        loadScript: function(src, parent, callback) {
+        loadScript: function (src, parent, callback) {
             var script = doc.createElement('script');
             script.src = src;
 
@@ -25,41 +25,41 @@
 
             parent.appendChild(script);
         },
-        loadResource: function(url, callback) {
+        loadResource: function (url, callback) {
             var request = this.getRequest();
 
             if (!request) {
                 return null;
             }
 
-            request.onload = function() {
+            request.onload = function () {
                 callback(this.responseText);
             };
             request.open('GET', url, true);
 
-            win.setTimeout(function() {
+            win.setTimeout(function () {
                 request.send();
             }, 0);
 
             return request;
         },
-        getStyleList: function(element) {
+        getStyleList: function (element) {
             var value = element.getAttribute('class');
             if (!value) {
                 return [];
             }
             return value.replace(/\s+/g, ' ').trim().split(' ');
         },
-        hasStyleName: function(element, name) {
+        hasStyleName: function (element, name) {
             var list = this.getStyleList(element);
             return !!list.length && list.indexOf(name) >= 0;
         },
-        addStyleName: function(element, name) {
+        addStyleName: function (element, name) {
             var list = this.getStyleList(element);
             list.push(name);
             element.setAttribute('class', list.join(' '));
         },
-        removeStyleName: function(element, name) {
+        removeStyleName: function (element, name) {
             var list = this.getStyleList(element),
                 index = list.indexOf(name);
             if (index >= 0) {
@@ -67,7 +67,7 @@
                 element.setAttribute('class', list.join(' '));
             }
         },
-        isSupportedBrowser: function() {
+        isSupportedBrowser: function () {
             return 'localStorage' in win &&
                 'querySelector' in doc &&
                 'addEventListener' in win &&
@@ -80,7 +80,7 @@
     var Button = function Button(element, contentElement) {
         var self = this;
 
-        element.addEventListener('click', function(event) {
+        element.addEventListener('click', function (event) {
             self.onClick(event);
         }, false);
 
@@ -88,9 +88,9 @@
         this._contentElement = contentElement || this._element;
     };
 
-    Button.prototype.onClick = function() {};
+    Button.prototype.onClick = function () { };
 
-    Button.prototype.setText = function(text) {
+    Button.prototype.setText = function (text) {
         this._contentElement.textContent = text;
         return this;
     };
@@ -102,14 +102,14 @@
 
         form.reset();
 
-        form.addEventListener('click', function(event) {
+        form.addEventListener('click', function (event) {
             var target = event.target;
             if ('value' in target) {
                 self.onSelect(target.value);
             }
         }, false);
 
-        form.addEventListener('change', function(event) {
+        form.addEventListener('change', function (event) {
             alert("form change state");
             var target = event.target;
             if (target.checked) {
@@ -121,19 +121,19 @@
         this._itemName = itemName;
     };
 
-    Select.prototype.onSelect = function() {};
+    Select.prototype.onSelect = function () { };
 
-    Select.prototype.onChange = function() {};
+    Select.prototype.onChange = function () { };
 
-    Select.prototype.isHidden = function() {
+    Select.prototype.isHidden = function () {
         return this._form.hasAttribute('hidden');
     };
 
-    Select.prototype.getItems = function() {
+    Select.prototype.getItems = function () {
         return this._form[this._itemName] || [];
     };
 
-    Select.prototype.getValue = function() {
+    Select.prototype.getValue = function () {
         var i, n, items = this.getItems();
         for (i = 0, n = items.length; i < n; i++) {
             if (items[i].checked) {
@@ -143,7 +143,7 @@
         return '';
     };
 
-    Select.prototype.setValue = function(value) {
+    Select.prototype.setValue = function (value) {
         var i, n, items = this.getItems();
         if (value === this.getValue()) {
             return this;
@@ -158,7 +158,7 @@
         return this;
     };
 
-    Select.prototype.setHidden = function(hidden) {
+    Select.prototype.setHidden = function (hidden) {
         hidden = !!hidden;
         if (hidden !== this.isHidden()) {
             this._form[(hidden ? 'set' : 'remove') + 'Attribute']('hidden', '');
@@ -167,7 +167,7 @@
         return this;
     };
 
-    Select.prototype.onHiddenChange = function() {};
+    Select.prototype.onHiddenChange = function () { };
 
     // Widget
 
@@ -190,19 +190,19 @@
         this._pageLang = pageLang;
         this._translator = translator;
 
-        this.onStateChange = function(name, enable) {
+        this.onStateChange = function (name, enable) {
             if (name === 'active') {
                 storage.setValue('active', enable);
             }
         };
 
-        select.onSelect = function(lang) {
+        select.onSelect = function (lang) {
             this.setHidden(true);
             self.translate(lang);
             updatePopupSettings();
         };
 
-        select.onChange = function(lang) {
+        select.onChange = function (lang) {
 
             storage.setValue('lang', lang);
             rightButton.setText(lang);
@@ -210,7 +210,7 @@
             // updatePopupSettings();
         };
 
-        select.onHiddenChange = function(hidden) {
+        select.onHiddenChange = function (hidden) {
             var docElem = doc.documentElement,
                 formRect;
             self.setState('expanded', !hidden);
@@ -230,11 +230,11 @@
             }
         };
 
-        element.addEventListener('blur', function() {
+        element.addEventListener('blur', function () {
             select.setHidden(true);
         }, false);
 
-        element.addEventListener('keydown', function(event) {
+        element.addEventListener('keydown', function (event) {
             switch (event.keyCode) {
                 case util.keycode.ESCAPE:
                     select.setHidden(true);
@@ -242,13 +242,13 @@
             }
         }, false);
 
-        translator.on('error', function() {
+        translator.on('error', function () {
             this.abort();
             self.setState('busy', false)
                 .setState('error', true);
         });
 
-        translator.on('progress', function(progress) {
+        translator.on('progress', function (progress) {
             switch (progress) {
                 case 0:
                     self.setState('busy', true)
@@ -262,59 +262,77 @@
             }
         });
 
-        // custom code
+        // Custom code to update popup settings
         function updatePopupSettings() {
             var container = $("#atlt_strings_model");
-            container.find(".string_container").scrollTop(0);
-            var scrollHeight = container.find('.string_container').get(0).scrollHeight;
-            var scrollSpeed = 800;
+
+            // Scroll to the top of the string container
+            container.find(".atlt_string_container").scrollTop(0);
+
+            // Get the scroll height of the string container
+            var scrollHeight = container.find('.atlt_string_container').get(0).scrollHeight;
+
+            // Set a reasonable scroll speed
+            var scrollSpeed = 1000; // Adjust this value to make scrolling slower
             if (scrollHeight > scrollSpeed) {
                 scrollSpeed = scrollHeight;
             }
+
+
+            // Check if scroll height is defined and greater than 100
             if (scrollHeight !== undefined && scrollHeight > 100) {
-                container.find(".my_translate_progress").fadeIn("slow");
+                // Show translation progress indicator
+                container.find(".atlt_translate_progress").fadeIn("slow");
+
+                // Animate scrolling down to the end of the container
                 setTimeout(() => {
-                    container.find(".string_container").animate({
+                    container.find(".atlt_string_container").animate({
                         scrollTop: scrollHeight + 2000
                     }, scrollSpeed * 2, 'linear');
-                }, 1000);
+                }, 1500);
 
-                container.find('.string_container').on('scroll', function() {
+                // Add a scroll event listener
+                container.find('.atlt_string_container').on('scroll', function () {
                     if ($(this).scrollTop() + $(this).innerHeight() + 50 >= $(this)[0].scrollHeight) {
-                        setTimeout(() => {
-                            container.find(".save_it").prop("disabled", false);
-                            container.find(".ytstats").fadeIn("slow");
-                            container.find(".my_translate_progress").fadeOut("slow");
-                            container.find(".string_container").stop();
-                            $('body').css('top', '0');
-                        }, 1500);
+                        // Enable save button, show stats, and hide progress when scrolled to the bottom
+                        handleScrollEnd(container);
                     }
                 });
 
-                if (container.find('.string_container').innerHeight() + 10 >= scrollHeight) {
-                    setTimeout(() => {
-                        container.find(".save_it").prop("disabled", false);
-                        container.find(".ytstats").fadeIn("slow");
-                        container.find(".my_translate_progress").fadeOut("slow");
-                        container.find(".string_container").stop();
-                        $('body').css('top', '0');
-                    }, 1500);
+                // If the container is already at the bottom, simulate scroll end
+                if (container.find('.atlt_string_container').innerHeight() + 10 >= scrollHeight) {
+                    handleScrollEnd(container);
                 }
             } else {
+                // If scroll height is less than or equal to 100, do nothing after a delay
                 setTimeout(() => {
-                    //     container.find(".save_it").prop("disabled",false);
-                    //       container.find(".ytstats").fadeIn("slow");
-                }, 2000);
+                    // Uncomment the following lines if you want to perform actions in this case
+                    // container.find(".save_it").prop("disabled", false);
+                    // container.find(".ytstats").fadeIn("slow");
+                }, 1500);
             }
         }
 
-        leftButton.onClick = function() {
+        // Function to handle actions when scrolled to the bottom
+        function handleScrollEnd(container) {
+            setTimeout(() => {
+                container.find(".atlt_save_strings ").prop("disabled", false);
+                container.find(".atlt_stats").fadeIn("slow");
+                container.find(".atlt_translate_progress").fadeOut("slow");
+                container.find(".atlt_string_container").stop();
+                $('body').css('top', '0');
+            }, 2000);
+        }
+
+
+
+        leftButton.onClick = function () {
             select.setHidden(true);
             self.translate(select.getValue());
             updatePopupSettings();
         };
 
-        rightButton.onClick = function() {
+        rightButton.onClick = function () {
             if (self.hasState('active')) {
                 translator.undo();
                 self.setState('busy', false)
@@ -326,12 +344,13 @@
             }
         };
 
-        closeButton.onClick = function() {
+        closeButton.onClick = function () {
             select.setHidden(true);
         };
         //   defaultLang = storage.getValue('lang') || userLang;
         if (window.locoConf.conf != undefined) {
             var defaultcode = window.locoConf.conf.locale.lang ? window.locoConf.conf.locale.lang : null;
+            var region = window.locoConf.conf.locale.region ? window.locoConf.conf.locale.region : null;
         }
         switch (defaultcode) {
             case 'nb':
@@ -347,6 +366,9 @@
         }
         //    defaultLang =  defaultcode;
         if (defaultLang) {
+            if(region === 'BR' && null !== region){
+                defaultLang = defaultLang + "-" + region;
+            }
             select.setValue(defaultLang);
             active = storage.getValue('active');
             if (active || (autoMode && active === undefined)) {
@@ -354,11 +376,11 @@
             }
         }
     };
-    Widget.prototype.hasState = function(name) {
+    Widget.prototype.hasState = function (name) {
         return util.hasStyleName(this._element, 'yt-state_' + name);
     };
 
-    Widget.prototype.setState = function(name, enable) {
+    Widget.prototype.setState = function (name, enable) {
         var hasState = this.hasState(name);
         enable = !!enable;
         if (enable === hasState) {
@@ -371,14 +393,14 @@
         return this;
     };
 
-    Widget.prototype.translate = function(targetLang) {
+    Widget.prototype.translate = function (targetLang) {
         if (targetLang && !this.hasState('active')) {
             this._translator.translate(this._pageLang, targetLang);
         }
         return this;
     };
 
-    Widget.prototype.onStateChange = function() {};
+    Widget.prototype.onStateChange = function () { };
 
     // Storage
 
@@ -391,15 +413,15 @@
         }
     };
 
-    Storage.prototype.getValue = function(prop) {
+    Storage.prototype.getValue = function (prop) {
         return this._data[prop];
     };
 
-    Storage.prototype.setValue = function(prop, value) {
+    Storage.prototype.setValue = function (prop, value) {
         this._data[prop] = value;
         try {
             win.localStorage[this._name] = win.JSON.stringify(this._data);
-        } catch (error) {}
+        } catch (error) { }
     };
 
     var wrapper = doc.getElementById(params.widgetId);
@@ -407,10 +429,10 @@
     if (!wrapper || !util.isSupportedBrowser()) {
         return;
     }
-    var initWidget = function() {
-        util.loadScript('https://yastatic.net/s3/translate/v21.4.7/js/tr_page.js', wrapper, function() {
+    var initWidget = function () {
+        util.loadScript('https://yastatic.net/s3/translate/v21.4.7/js/tr_page.js', wrapper, function () {
             util.loadResource('https://translate.yandex.net/website-widget/v1/widget.html',
-                function(responseText) {
+                function (responseText) {
                     var element;
                     if (!responseText) {
                         return;
