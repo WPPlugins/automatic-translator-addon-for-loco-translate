@@ -82,6 +82,7 @@ span#cool-plugins-feedback-form-title {
     top: 38%;
     position: absolute;
     left: 42%;
+    text-align: center;
   }
 .cool-plugins-deactivation-response img.cool-plugins-preloader {
     width: 40px;
@@ -112,7 +113,7 @@ a.cool-plugins-button:hover {
     background-color: silver;
 }
 
-#cool-plugins-form-wrapper input#cool-plugins-GDPR-data-notice-atlt{
+#cool-plugins-form-wrapper input#cool-plugins-GDPR-data-notice {
     float: left;
     margin-top: 4px !important;
 }

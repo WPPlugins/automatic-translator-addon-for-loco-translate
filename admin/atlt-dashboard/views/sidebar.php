@@ -1,281 +1,155 @@
-<?php
- if ( ! defined( 'ABSPATH' ) ) exit;
-?>
-
 <!-- Right Sidebar -->
 <div class="atlt-dashboard-sidebar">
     <div class="atlt-dashboard-status">
-        <h3><?php 
-        esc_html_e('Auto Translation status', 'automatic-translator-addon-for-loco-translate'); ?></h3>
+        <h3><?php _e('Auto Translation status', $text_domain); ?></h3>
         <div class="atlt-dashboard-sts-top">
             <?php
 
-            $atlt_all_data = get_option('cpt_dashboard_data', array());
+            $all_data = get_option('cpt_dashboard_data', array());
 
-            if (!is_array($atlt_all_data) || !isset($atlt_all_data['atlt'])) {
+            if (!is_array($all_data) || !isset($all_data['atlt'])) {
 
-                $atlt_all_data['atlt'] = []; // Ensure $atlt_all_data['atlt'] is an array
+                $all_data['atlt'] = []; // Ensure $all_data['atlt'] is an array
 
             }
 
-            $totals = array_reduce( $atlt_all_data['atlt'] ?? [], function( $carry, $atlt_translation ) {
-                $carry['string_count']    += intval( $atlt_translation['string_count'] ?? 0 );
-                $carry['character_count'] += intval( $atlt_translation['character_count'] ?? 0 );
-                $carry['time_taken']      += intval( $atlt_translation['time_taken'] ?? 0 );
-
-                $service_provider_raw = $atlt_translation['service_provider'] ?? '';
-                $service_provider_key = sanitize_key( (string) $service_provider_raw );
-
-                // Keep a unique set of providers for display counts.
-                if ( '' !== $service_provider_key ) {
-                    $carry['service_providers'][ $service_provider_key ] = 1;
-                }
-
-                // Also track characters by provider (keyed and sanitized).
-                if ( '' !== $service_provider_key ) {
-                    if ( ! isset( $carry['provider_character_count'][ $service_provider_key ] ) ) {
-                        $carry['provider_character_count'][ $service_provider_key ] = 0;
-                    }
-                    $carry['provider_character_count'][ $service_provider_key ] += intval( $atlt_translation['character_count'] ?? 0 );
-                }
-
-                $plugin_theme = sanitize_key( $atlt_translation['plugins_themes'] ?? '' );
-                if ( '' !== $plugin_theme ) {
-                    $carry['plugins_themes'][ $plugin_theme ] = 1;
-                }
-
+            $totals = array_reduce($all_data['atlt'] ?? [], function($carry, $translation) {
+                // Ensure $translation['string_count'] is numeric
+                $carry['string_count'] += intval($translation['string_count'] ?? 0);
+                $carry['character_count'] += intval($translation['character_count'] ?? 0);
+                $carry['time_taken'] += intval($translation['time_taken'] ?? 0);
+                $plugin_theme = sanitize_key($translation['plugins_themes'] ?? ''); // Sanitize plugin/theme key
+                $carry['plugins_themes'][$plugin_theme] = 1; // Ensure this is sanitized
                 return $carry;
-            }, [ 'string_count' => 0, 'character_count' => 0, 'time_taken' => 0, 'plugins_themes' => [], 'service_providers' => [], 'provider_character_count' => [] ] );
-
-            $atlt_service_provider_keys = array_keys( $totals['service_providers'] ?? [] );
-            $atlt_service_provider_label_map = [
-                'google'  => 'Google',
-                'openai'  => 'OpenAI',
-                'deepl'   => 'DeepL',
-                'geminiai'  => 'Gemini AI',
-                'yandex'  => 'Yandex',
-                'chrome'  => 'Chrome AI',
-                'chrome-ai' => 'Chrome AI',
-                'edge-ai' => 'Edge AI',
-                'chatgpt' => 'ChatGPT',
-            ];
-             $atlt_service_provider_labels = array_map( static function( $key ) use ( $atlt_service_provider_label_map ) {
-                if ( isset( $atlt_service_provider_label_map[ $key ] ) ) {
-                    return $atlt_service_provider_label_map[ $key ];
-                }
-                $label = str_replace( [ '-', '_' ], ' ', (string) $key );
-                return ucwords( $label );
-            }, $atlt_service_provider_keys );
-            $atlt_translated_by_display = empty( $atlt_service_provider_labels ) ? __( '—', 'automatic-translator-addon-for-loco-translate' ) : '';
+            }, ['string_count' => 0, 'character_count' => 0, 'time_taken' => 0, 'plugins_themes' => []]);
             // Update the time taken string using the new function
-            $atlt_time_taken_str = ATLT_Addons_Helper::format_time_taken($totals['time_taken']);
+            $time_taken_str = atlt_format_time_taken($totals['time_taken'] ,$text_domain);
             ?>
-            <span><?php 
-            echo esc_html(ATLT_Addons_Helper::format_number($totals['string_count'])); ?></span>
-            <span><?php 
-            esc_html_e('Total Strings Translated!', 'automatic-translator-addon-for-loco-translate'); ?></span>
+            <span><?php echo esc_html(atlt_format_number($totals['string_count'], $text_domain)); ?></span>
+            <span><?php _e('Total Strings Translated!', $text_domain); ?></span>
         </div>
         <ul class="atlt-dashboard-sts-btm">
-            <li><span><?php 
-            esc_html_e('Total Characters', 'automatic-translator-addon-for-loco-translate'); ?></span> <span><?php echo esc_html(ATLT_Addons_Helper::format_number($totals['character_count'])); ?></span></li>
-            <li><span><?php 
-            esc_html_e('Total Plugins / Themes', 'automatic-translator-addon-for-loco-translate'); ?></span> <span><?php echo esc_html(count($totals['plugins_themes'] ?? [])); ?></span></li>
-            <li><span><?php 
-            esc_html_e('Time Taken', 'automatic-translator-addon-for-loco-translate'); ?></span> <span><?php echo esc_html($atlt_time_taken_str); ?></span></li>
-            <li><span><?php 
-            esc_html_e('Translated By', 'automatic-translator-addon-for-loco-translate'); ?></span>
-                <span class="atlt-dashboard-provider-labels">
-                    <?php if ( empty( $atlt_service_provider_labels ) ) : ?>
-                        <?php echo esc_html( $atlt_translated_by_display ); ?>
-                    <?php else : ?>
-                        <?php foreach ( $atlt_service_provider_labels as $atlt_provider_label ) : ?>
-                            <span class="atlt-dashboard-provider-label"><?php echo esc_html( $atlt_provider_label ); ?></span>
-                        <?php endforeach; ?>
-                    <?php endif; ?>
-                </span>
-            </li>
+            <li><span><?php _e('Total Characters', $text_domain); ?></span> <span><?php echo esc_html(atlt_format_number($totals['character_count'], $text_domain)); ?></span></li>
+            <li><span><?php _e('Total Plugins / Themes', $text_domain); ?></span> <span><?php echo esc_html(count($totals['plugins_themes'])); ?></span></li>
+            <li><span><?php _e('Time Taken', $text_domain); ?></span> <span><?php echo esc_html($time_taken_str); ?></span></li>
         </ul>
     </div>
 
-        <?php
-        // Safety.
-        if ( ! function_exists( 'is_plugin_active' ) ) {
-            require_once ABSPATH . 'wp-admin/includes/plugin.php';
-        }
-
-        $atlt_installed_plugins = get_plugins();
-
-        $atlt_addons = ATLT_Addons_Helper::get_addon_definitions();
-
-        $atlt_parent_exists = static function( $parent ) use ( $atlt_installed_plugins ) {
-            if ( empty( $parent ) ) {
-                return true;
-            }
-
-            $parents = is_array( $parent ) ? $parent : [ $parent ];
-            foreach ( $parents as $parent_slug ) {
-                $parent_slug = sanitize_key( (string) $parent_slug );
-                if ( '' === $parent_slug ) {
-                    continue;
-                }
-
-                // Fast path: any installed plugin file inside "<slug>/" means parent exists.
-                $parent_dir = trailingslashit( $parent_slug );
-                foreach ( array_keys( $atlt_installed_plugins ) as $plugin_file ) {
-                    if ( 0 === strpos( (string) $plugin_file, $parent_dir ) ) {
-                        return true;
-                    }
-                }
-            }
-            return false;
-        };
-
-        // Only show cards whose parent plugin exists (installed).
-        $atlt_addons = array_values( array_filter( $atlt_addons, static function( $addon ) use ( $atlt_parent_exists ) {
-            $addon = is_array( $addon ) ? $addon : [];
-            return $atlt_parent_exists( $addon['parent_plugin'] ?? '' );
-        } ) );
-        ?>
-
-        <?php if ( ! empty( $atlt_addons ) ) : ?>
     <div class="atlt-dashboard-translate-full">
-        <?php foreach ( $atlt_addons as $atlt_addon ) : ?>
-            <?php
-            $atlt_addon = is_array( $atlt_addon ) ? $atlt_addon : [];
-
-            $atlt_slug_free        = sanitize_key( (string) ( $atlt_addon['slug_free'] ?? '' ) );
-            $atlt_slug_pro         = sanitize_key( (string) ( $atlt_addon['slug_pro'] ?? '' ) );
-            $atlt_plugin_file_free = (string) ( $atlt_addon['plugin_file_free'] ?? '' );
-            $atlt_plugin_file_pro  = (string) ( $atlt_addon['plugin_file_pro'] ?? '' );
-            $atlt_desc             = (string) ( $atlt_addon['desc'] ?? '' );
-            $atlt_image            = (string) ( $atlt_addon['image'] ?? '' );
-            $atlt_image_alt        = (string) ( $atlt_addon['image_alt'] ?? '' );
-            $atlt_display_slug     = sanitize_key( (string) ( $atlt_addon['display_slug'] ?? $atlt_slug_free ) );
-
-            $atlt_free_installed = ( '' !== $atlt_plugin_file_free ) && isset( $atlt_installed_plugins[ $atlt_plugin_file_free ] );
-            // Pro detection (robust): prefer exact main file, fallback to any file within "<slug_pro>/" folder.
-            $atlt_pro_installed = ( '' !== $atlt_plugin_file_pro ) && isset( $atlt_installed_plugins[ $atlt_plugin_file_pro ] );
-            $atlt_pro_file_real = $atlt_pro_installed ? $atlt_plugin_file_pro : '';
-
-            if ( ! $atlt_pro_installed && '' !== $atlt_plugin_file_pro ) {
-                $atlt_pro_dir = trailingslashit( dirname( $atlt_plugin_file_pro ) );
-                foreach ( array_keys( $atlt_installed_plugins ) as $atlt_candidate_file ) {
-                    if ( 0 === strpos( (string) $atlt_candidate_file, $atlt_pro_dir ) ) {
-                        $atlt_pro_installed = true;
-                        $atlt_pro_file_real = (string) $atlt_candidate_file;
-                        break;
-                    }
-                }
-            }
-
-            // Final fallback: rely on slug-specific installed check (pro-only for pro slugs).
-            if ( ! $atlt_pro_installed && '' !== $atlt_slug_pro && method_exists( 'ATLT_Addons_Helper', 'is_plugin_installed' ) ) {
-                $atlt_pro_installed = (bool) ATLT_Addons_Helper::is_plugin_installed( $atlt_slug_pro, 'pro', $atlt_installed_plugins );
-            }
-
-            // If installed but we don't know the exact main file, pick the first file in that folder for active checks.
-            if ( $atlt_pro_installed && '' === $atlt_pro_file_real && '' !== $atlt_plugin_file_pro ) {
-                $atlt_pro_dir = trailingslashit( dirname( $atlt_plugin_file_pro ) );
-                foreach ( array_keys( $atlt_installed_plugins ) as $atlt_candidate_file ) {
-                    if ( 0 === strpos( (string) $atlt_candidate_file, $atlt_pro_dir ) ) {
-                        $atlt_pro_file_real = (string) $atlt_candidate_file;
-                        break;
-                    }
-                }
-            }
-
-            $atlt_pro_active = ( $atlt_pro_installed && '' !== $atlt_pro_file_real )
-                ? is_plugin_active( $atlt_pro_file_real )
-                : false;
-
-            $atlt_any_installed  = $atlt_free_installed || $atlt_pro_installed;
-
-            $atlt_free_active = ( '' !== $atlt_plugin_file_free ) && is_plugin_active( $atlt_plugin_file_free );
-
-            $atlt_show_pro_activate = $atlt_pro_installed && ! $atlt_pro_active && '' !== $atlt_slug_pro;
-            $atlt_show_activated    = $atlt_pro_active || ( $atlt_free_active && ! $atlt_show_pro_activate );
-
-            $atlt_action = $atlt_any_installed ? 'activate' : 'install';
-            $atlt_btn_slug = ( $atlt_pro_installed && '' !== $atlt_slug_pro ) ? $atlt_slug_pro : $atlt_slug_free;
-            ?>
-
-            <div class="atlt-dashboard-addon">
-                <div class="atlt-dashboard-addon-l">
-                        <strong>
-                            <?php
-                            if ( $atlt_pro_active && '' !== $atlt_slug_pro ) {
-                                $atlt_name_slug = $atlt_slug_pro;
-                            } elseif ( $atlt_show_pro_activate || ( '' !== $atlt_slug_pro && $atlt_btn_slug === $atlt_slug_pro ) ) {
-                                $atlt_name_slug = $atlt_slug_pro;
-                            } elseif ( $atlt_show_activated ) {
-                                $atlt_name_slug = $atlt_display_slug;
-                            } else {
-                                $atlt_name_slug = $atlt_btn_slug ?: $atlt_display_slug;
-                            }
-                            echo esc_html( ATLT_Addons_Helper::get_plugin_display_name( $atlt_name_slug, $atlt_installed_plugins ) );
-                            ?>
-                        </strong>
-
-                        <?php if ( '' !== $atlt_desc ) : ?>
-                            <span class="addon-desc"><?php echo esc_html( $atlt_desc ); ?></span>
-                        <?php endif; ?>
-
-                        <?php if ( $atlt_show_pro_activate ) : ?>
-                            <button
-                                type="button"
-                                class="atlt-dashboard-btn atlt-install-plugin"
-                                data-slug="<?php echo esc_attr( $atlt_slug_pro ); ?>"
-                                data-action="activate"
-                                data-nonce="<?php echo esc_attr( wp_create_nonce( 'alt_install_nonce' ) ); ?>"
-                            >
-                                <?php esc_html_e( 'Activate', 'automatic-translator-addon-for-loco-translate' ); ?>
-                            </button>
-                            <div class="atlt-install-message" aria-live="polite"></div>
-                        <?php elseif ( $atlt_show_activated ) : ?>
-                            <span class="installed"><?php
-                                esc_html_e( 'Activated', 'automatic-translator-addon-for-loco-translate' );
-                            ?></span>
-                        <?php elseif ( '' !== $atlt_btn_slug ) : ?>
-                            <button
-                                type="button"
-                                class="atlt-dashboard-btn atlt-install-plugin"
-                                data-slug="<?php echo esc_attr( $atlt_btn_slug ); ?>"
-                                data-action="<?php echo esc_attr( $atlt_action ); ?>"
-                                data-nonce="<?php echo esc_attr( wp_create_nonce( 'alt_install_nonce' ) ); ?>"
-                            >
-                                <?php
-                                echo esc_html( $atlt_any_installed ? __( 'Activate', 'automatic-translator-addon-for-loco-translate' ) : __( 'Install', 'automatic-translator-addon-for-loco-translate' ) );
-                                ?>
-                            </button>
-                            <div class="atlt-install-message" aria-live="polite"></div>
-                        <?php endif; ?>
-                </div>
-
-                <?php if ( '' !== $atlt_image ) : ?>
-                    <div class="atlt-dashboard-addon-r">
-                        <img src="<?php echo esc_url( $atlt_image ); ?>" alt="<?php echo esc_attr( $atlt_image_alt ); ?>">
-                    </div>
+        <h3><?php _e('Automatically Translate Full Webpage', $text_domain); ?></h3>
+        <div class="atlt-dashboard-addon first">
+            <div class="atlt-dashboard-addon-l">
+                <strong><?php echo esc_html(atlt_get_plugin_display_name('automatic-translations-for-polylang', $text_domain)); ?></strong>
+                <span class="addon-desc"><?php _e('Polylang addon to translate webpages.', $text_domain); ?></span>
+                <?php if (atlt_is_plugin_installed('automatic-translations-for-polylang')): ?>
+                    <span class="installed"><?php _e('Installed', $text_domain); ?></span>
+                <?php else: ?>
+                    <a href="<?php echo esc_url(admin_url('plugin-install.php?s=AI+translation+for+polylang+by+coolplugins&tab=search&type=term')); ?>" class="atlt-dashboard-btn" target="_blank"><?php _e('Install', $text_domain); ?></a>
                 <?php endif; ?>
             </div>
-        <?php endforeach; ?>
-    </div>
-        <?php endif; ?>
-
-    <div class="atlt-dashboard-support">
-        <h3><?php 
-        esc_html_e('Need Help? 🤝', 'automatic-translator-addon-for-loco-translate'); ?></h3>
-        <p><?php 
-        esc_html_e('Facing any issue with AI translation? Create a support thread and our team will assist you.', 'automatic-translator-addon-for-loco-translate'); ?></p>
-        <a href="<?php echo esc_url('https://locoaddon.com/support/?utm_source=atlt_plugin&utm_medium=inside&utm_campaign=support&utm_content=dashboard_support'); ?>" class="support-link atlt-dashboard-btn primary" target="_blank" rel="noopener noreferrer"><?php 
-        esc_html_e('Get Support →', 'automatic-translator-addon-for-loco-translate'); ?></a>
+            <div class="atlt-dashboard-addon-r">
+                <img src="<?php echo esc_url(ATLT_URL . 'admin/atlt-dashboard/images/polylang-addon.png'); ?>" alt="<?php _e('Polylang Addon', $text_domain); ?>">
+            </div>
+        </div>
+        <div class="atlt-dashboard-addon">
+            <div class="atlt-dashboard-addon-l">
+                <strong><?php echo esc_html(atlt_get_plugin_display_name('automatic-translate-addon-for-translatepress', $text_domain)); ?></strong>
+                <span class="addon-desc"><?php _e('TranslatePress addon to translate webpages.', $text_domain); ?></span>
+                <?php if (atlt_is_plugin_installed('automatic-translate-addon-for-translatepress')): ?>
+                    <span class="installed"><?php _e('Installed', $text_domain); ?></span>
+                <?php else: ?>
+                    <a href="<?php echo esc_url(admin_url('plugin-install.php?s=AI+Translation+for+translatepress+by+coolplugins&tab=search&type=term')); ?>" class="atlt-dashboard-btn" target="_blank"><?php _e('Install', $text_domain); ?></a>
+                <?php endif; ?>
+            </div>
+            <div class="atlt-dashboard-addon-r">
+                <img src="<?php echo esc_url(ATLT_URL . 'admin/atlt-dashboard/images/translatepress-addon.png'); ?>" alt="<?php _e('TranslatePress Addon', $text_domain); ?>">
+            </div>
+        </div>
     </div>
 
     <div class="atlt-dashboard-rate-us">
-        <h3><?php 
-        esc_html_e('Happy with LocoAI? ✨', 'automatic-translator-addon-for-loco-translate'); ?></h3>
-        <p><?php 
-        esc_html_e('We\'d love your feedback! Hope this addon made auto-translations easier for you.', 'automatic-translator-addon-for-loco-translate'); ?></p>
-        <a href="<?php echo esc_url('https://wordpress.org/support/plugin/automatic-translator-addon-for-loco-translate/reviews/#new-post'); ?>" class="review-link atlt-dashboard-btn" target="_blank" rel="noopener noreferrer"><?php 
-        esc_html_e('Leave a Review ★★★★★', 'automatic-translator-addon-for-loco-translate'); ?></a>
+        <h3><?php _e('Rate Us ⭐⭐⭐⭐⭐', $text_domain); ?></h3>
+        <p><?php _e('We\'d love your feedback! Hope this addon made auto-translations easier for you.', $text_domain); ?></p>
+        <a href="https://wordpress.org/support/plugin/automatic-translator-addon-for-loco-translate/reviews/#new-post" class="review-link" target="_blank"><?php _e('Submit a Review →', $text_domain); ?></a>
     </div>
 </div>
+
+<?php
+
+function atlt_format_time_taken($time_taken, $text_domain) {
+    if ($time_taken === 0) return __('0', $text_domain);
+    if ($time_taken < 60) return sprintf(__('%d sec', $text_domain), $time_taken);
+    if ($time_taken < 3600) {
+        $min = floor($time_taken / 60);
+        $sec = $time_taken % 60;
+        return sprintf(__('%d min %d sec', $text_domain), $min, $sec);
+    }
+    $hours = floor($time_taken / 3600);
+    $min = floor(($time_taken % 3600) / 60);
+    return sprintf(__('%d hours %d min', $text_domain), $hours, $min);
+}
+
+function atlt_is_plugin_installed($plugin_slug) {
+    $plugins = get_plugins();
+    
+    // Check if the plugin is installed
+    if ($plugin_slug === 'automatic-translate-addon-for-translatepress') {
+        return isset($plugins['automatic-translate-addon-for-translatepress/automatic-translate-addon-for-translatepress.php']) || isset($plugins['automatic-translate-addon-pro-for-translatepress/automatic-translate-addon-for-translatepress-pro.php']);
+    } elseif ($plugin_slug === 'automatic-translations-for-polylang') {
+        return isset($plugins['automatic-translations-for-polylang/automatic-translation-for-polylang.php']) ||isset($plugins['automatic-translations-for-polylang-pro/automatic-translation-for-polylang.php']);
+    }
+    return false; // Return false if no match found
+}
+
+function atlt_get_plugin_display_name($plugin_slug, $text_domain) {
+    $plugins = get_plugins();
+
+    // Define free and pro plugin paths
+    $plugin_paths = [
+        'automatic-translations-for-polylang' => [
+            'free' => 'automatic-translations-for-polylang/automatic-translation-for-polylang.php',
+            'pro'  => 'automatic-translations-for-polylang-pro/automatic-translation-for-polylang.php',
+            'free_name' => __('AI Translation for Polylang', $text_domain),
+            'pro_name'  => __('AI Translation For Polylang (Pro)', $text_domain),
+        ],
+        'automatic-translate-addon-for-translatepress' => [
+            'free' => 'automatic-translate-addon-for-translatepress/automatic-translate-addon-for-translatepress.php',
+            'pro'  => 'automatic-translate-addon-pro-for-translatepress/automatic-translate-addon-for-translatepress-pro.php',
+            'free_name' => __('AI Translation for TranslatePress', $text_domain),
+            'pro_name'  => __('AI Translation for TranslatePress (Pro)', $text_domain),
+        ],
+    ];
+
+    // Check if the provided plugin slug exists
+    if (!isset($plugin_paths[$plugin_slug])) {
+        return $plugin_slug['free_name'];
+    }
+
+    $free_installed = isset($plugins[$plugin_paths[$plugin_slug]['free']]);
+    $pro_installed = isset($plugins[$plugin_paths[$plugin_slug]['pro']]);
+
+    // Determine which version is installed
+    if ($pro_installed) {
+        return $plugin_paths[$plugin_slug]['pro_name'];
+    } elseif ($free_installed) {
+        return $plugin_paths[$plugin_slug]['free_name'];
+    } else {
+        return $plugin_paths[$plugin_slug]['free_name'];
+    }
+}
+
+function atlt_format_number($number, $text_domain) {
+    $formats = [
+        1000000000 => __('B+', $text_domain),
+        1000000 => __('M+', $text_domain),  
+        1000 => __('K+', $text_domain)
+    ];
+    
+    foreach ($formats as $threshold => $suffix) {
+        if ($number >= $threshold) {
+            return floor($number / $threshold * 10) / 10 . $suffix;
+        }
+    }
+    return $number;
+}
+
