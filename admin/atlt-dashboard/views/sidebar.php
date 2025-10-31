@@ -69,7 +69,7 @@
         <div class="atlt-dashboard-addon">
             <div class="atlt-dashboard-addon-l">
                 <strong><?php echo esc_html(atlt_get_plugin_display_name('linguator-multilingual-ai-translation', $text_domain)); ?></strong>
-                <span class="addon-desc"><?php esc_html_e('Linguator – Multilingual AI Translation to create multilingual websites.', $text_domain); ?></span>
+                <span class="addon-desc"><?php esc_html_e('Create a Multilingual WordPress Website 10X Faster – Powered by AI.', $text_domain); ?></span>
                 <?php if (atlt_is_plugin_installed('linguator-multilingual-ai-translation')): ?>
                     <span class="installed"><?php esc_html_e('Installed', $text_domain); ?></span>
                 <?php else: ?>

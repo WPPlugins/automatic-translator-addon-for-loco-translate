@@ -6,7 +6,7 @@ Requires at least:5.0
 Tested up to: 6.8.3
 Requires PHP: 7.2
 Loco Translate Tested Up to: 2.8.2
-Stable tag: 2.5.3
+Stable tag: 2.5.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -159,6 +159,9 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 3. Free License v/s Premium License
 
 == Changelog ==
+
+= Version 2.5.4 - 31/10/2025 =
+* **Minor:** Textual changes.
 
 = Version 2.5.3 - 31/10/2025 =
 * **Improved:** Review Notice.
