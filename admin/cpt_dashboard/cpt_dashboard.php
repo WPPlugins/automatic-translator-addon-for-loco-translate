@@ -232,7 +232,7 @@ if(!class_exists('Atlt_Dashboard')){
             return $number;
         }
 
-        public static function review_notice($prefix, $plugin_name, $url,){
+        public static function review_notice($prefix, $plugin_name, $url){
             if(self::atlt_hide_review_notice_status($prefix)){
                 return;
             }
