@@ -5,8 +5,8 @@ Tags: AI translation, google translate, translate, chatgpt, multilingual
 Requires at least:5.0
 Tested up to: 6.9
 Requires PHP: 7.2
-Loco Translate Tested Up to: 2.8.2
-Stable tag: 2.6.1
+Loco Translate Tested Up to: 2.8.1
+Stable tag: 2.6.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -161,6 +161,9 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 3. Free License v/s Premium License
 
 == Changelog ==
+
+= Version 2.6.2 - 19/02/2026 =
+* **Improved:** Standardized text domain across plugin.
 
 = Version 2.6.1 - 2/2/2026 =
 * **Improved:** Code Improvements.
@@ -428,17 +431,5 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 
  == Upgrade Notice ==
 
-= Version 1.3 - 03/12/2019 =
-* **New:** Integrated **translated character statistics tables**.
-* **New:** Extended character limit with premium license key.
-* **New:** Integrated namespace.
-* **New:** Added "Not interested" button in the review popup.
-* **New:** Integrated a premium license key manager.
-* **New:** Added **security checks in every request**.
-* **New:** Integrated **nonce in AJAX requests**.
-* **Improved:** Improved translation issues.
-* **Improved:** Overall code improvements.
-* **Improved:** Added new screenshots.
-* **Fixed:** Minor translation issues.
-* **Fixed:** Minor JavaScript errors.
-* **Fixed:** Compatibility issues with **WordPress 5.3**.
+= Version 2.6.2 - 19/02/2026 =
+* **Improved:** Standardized text domain across plugin.
