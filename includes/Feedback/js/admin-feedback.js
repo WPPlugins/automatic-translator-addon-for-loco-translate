@@ -2,42 +2,34 @@
     $(document).ready(function(){
         let plugin_name = 'automatic-translator-addon-for-loco-translate';
 		let plugin_slug = 'atlt';
-        $target = $('#the-list').find('[data-slug="'+plugin_name+'"] span.deactivate a');
+        const $target = $('#the-list').find('[data-slug="'+plugin_name+'"] span.deactivate a');
 
         var plugin_deactivate_link = $target.attr('href');
 
-        $($target).on('click', function(event){
+        $($target).on('click', function(event) {
             event.preventDefault();
-            $('#wpwrap').css('opacity','0.4');
-
-            $("#cool-plugins-deactivate-feedback-dialog-wrapper").animate({
-                opacity:1
-            },200,function(){
-                $("#cool-plugins-deactivate-feedback-dialog-wrapper").removeClass('hide-feedback-popup');
-                $("#cool-plugins-deactivate-feedback-dialog-wrapper").find('#atlt-cool-plugin-submitNdeactivate').addClass(plugin_slug);
-                $("#cool-plugins-deactivate-feedback-dialog-wrapper").find('#atlt-cool-plugin-skipNdeactivate').addClass(plugin_slug);
+            $('#wpwrap').css('opacity', '0.4');
+            $("#cool-plugins-deactivate-feedback-dialog-wrapper[data-slug='" + plugin_slug + "']").animate({
+                opacity: 1
+            }, 200, function() {
+                $("#cool-plugins-deactivate-feedback-dialog-wrapper[data-slug='" + plugin_slug + "']").removeClass('hide-feedback-popup');
+                $("#cool-plugins-deactivate-feedback-dialog-wrapper[data-slug='" + plugin_slug + "']").find('#atlt-cool-plugin-submitNdeactivate').addClass(plugin_slug);
+                $("#cool-plugins-deactivate-feedback-dialog-wrapper[data-slug='" + plugin_slug + "']").find('#atlt-cool-plugin-skipNdeactivate').addClass(plugin_slug);
             });
         });
 
-        $('.cool-plugins-deactivate-feedback-dialog-input').on('click',function(){
-            if($('#cool-plugins-GDPR-data-notice').is(":checked") === true && $('.cool-plugins-deactivate-feedback-dialog-input').is(':checked') === true){ 
+        function toggleSubmitState() {
+            if($('#cool-plugins-GDPR-data-notice-'+plugin_slug).is(":checked") === true && $('.cool-plugins-deactivate-feedback-dialog-input').is(':checked') === true){ 
                 $('#atlt-cool-plugin-submitNdeactivate').removeClass('button-deactivate');
             }
             else{
                 $('#atlt-cool-plugin-submitNdeactivate').addClass('button-deactivate');
             }
+        }
 
-        });
+        $('.cool-plugins-deactivate-feedback-dialog-input').on('click', toggleSubmitState);
 
-        $('#cool-plugins-GDPR-data-notice').on('click', function(){
-
-            if($('#cool-plugins-GDPR-data-notice').is(":checked") === true && $('.cool-plugins-deactivate-feedback-dialog-input').is(':checked') === true){ 
-                $('#atlt-cool-plugin-submitNdeactivate').removeClass('button-deactivate');
-            }
-            else{
-                $('#atlt-cool-plugin-submitNdeactivate').addClass('button-deactivate');
-            }
-        })
+        $('#cool-plugins-GDPR-data-notice-'+plugin_slug).on('click', toggleSubmitState);
 
         $('#wpwrap').on('click', function(ev){
             if( $("#cool-plugins-deactivate-feedback-dialog-wrapper.hide-feedback-popup").length==0 ){
@@ -57,8 +49,8 @@
             let nonce = $('#_wpnonce').val();
             let reason = $('.cool-plugins-deactivate-feedback-dialog-input:checked').val();
             let message = '';
-            if( $('textarea[name="reason_'+reason+'"]').length>0 ){
-                let $textareas = $('textarea[name="reason_'+reason+'"]');
+            if( $('textarea[data-reason-key="'+reason+'"]').length>0 ){
+                let $textareas = $('textarea[data-reason-key="'+reason+'"]');
                 let allMessages = [];
                 
                 $textareas.each(function() {
@@ -75,6 +67,8 @@
                     message = allMessages.join(' | ');
                 }
             }
+
+            $('#cool-plugins-feedback-message').val(message);
 
             $.ajax({
                 url:ajaxurl,
