@@ -3,10 +3,10 @@ Contributors: narinder-singh, satindersingh, coolplugins
 Donate link: https://paypal.me/CoolPlugins/10USD/
 Tags: AI translation, google translate, translate, chatgpt, multilingual
 Requires at least:5.0
-Tested up to: 7.1.4
+Tested up to: 7.1.5
 Requires PHP: 7.2
 Loco Translate Tested Up to: 2.8.9
-Stable tag: 2.8.0
+Stable tag: 2.8.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -58,6 +58,7 @@ https://www.youtube.com/watch?v=PA5lvJ67tbg
 ❌ **Premium Support**: Pro Only
 ❌ **ChatGPT Translation Support**: Pro Only
 ❌ **Gemini Translation Support**: Pro Only
+❌ **AI Tools & MCP Integration**: Pro Only
 
 #### Premium License
 
@@ -73,6 +74,7 @@ https://www.youtube.com/watch?v=PA5lvJ67tbg
 ✅ **Ollama Cloud Translation Support (API Key Required)**: Available
 ✅ **Unlimited Free Translations**: Available
 ✅ **Translation Context & Tone (Pro)**: Improve translation accuracy by adding your business context, tone, and target audience. This helps generate translations that match your brand voice and sound more natural and relevant to your users.
+✅ **AI Tools & MCP Integration:** Use AI assistants like Claude, Codex, and Cursor to translate plugins and themes.
 ✅ **Premium Support**: **[Quick Support](https://locoaddon.com/support/?utm_source=atlt_plugin&utm_medium=readme&utm_campaign=support&utm_content=premium_support)**
 **(Support time:- 24-48 hours)**
 
@@ -175,6 +177,11 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 3. Free License v/s Premium License
 
 == Changelog ==
+
+= Version 2.8.1 - 27/11/2026 =
+* **Improved:** Deactivation feedback form.
+* **Improved:** User opt-in option in plugin.
+
 = Version 2.8.0 - 29/10/2026 =
 * **Added:** Support for Chrome Built-in AI.
 * **Added:** Support for Edge Built-in AI.
